@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Redefinir Senha - UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      padding-top: 90px; 
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+    .logo { width: 250px; cursor: pointer; }
+    .logo img { width: 100%; display: block; }
+    .buttons { display: flex; gap: 15px; }
+    .cadastrar, .entrar {
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 12px 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+    .cadastrar {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      border: none;
+    }
+    .cadastrar:hover { background: rgb(86, 62, 136); }
+    .cadastrar:active { background-color: rgb(71, 50, 113); }
+    .entrar {
+      background-color: rgb(245, 247, 250);
+      color: rgb(40, 40, 40);
+      border: 1px solid rgb(190, 200, 215);
+    }
+    .entrar:hover { border-color: rgb(40, 40, 40); }
+    .entrar:active {
+      background-color: rgb(92, 92, 92);
+      border-color: rgb(92, 92, 92);
+      color: white;
+    }
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 90px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .login-box {
+      background-color: white;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .login-form {
+      width: 350px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .aviso {
+      color: rgb(92, 92, 92);
+      margin-bottom: 25px;
+      text-align: center;
+      font-size: 18px;
+    }
+    .label {
+      color: rgb(92, 92, 92);
+      font-size: 18px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .input-field {
+      padding: 14px;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 18px;
+      box-sizing: border-box;
+      margin-bottom: 20px;
+    }
+    .redefinir-btn {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .redefinir-btn:hover { background: rgb(86, 62, 136); }
+    .redefinir-btn:active { background-color: rgb(71, 50, 113); }
+    
+    #mensagem {
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    .sucesso { color: green; }
+    .erro { color: red; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="buttons">
+      <button class="entrar" onclick="window.location.href='TelaDeLogin.html'">Entrar</button>
+      <button class="cadastrar" onclick="window.location.href='TelaDeCadastro.html'">Cadastrar</button>
+    </div>
+  </header>
+
+  <main class="login-container">
+    <div class="login-box"> 
+      <div class="login-form">
+        <p class="aviso">Crie sua nova senha</p>
+        
+        <div id="mensagem"></div>
+
+        <label class="label" for="senha-input">Nova Senha</label>
+        <input id="senha-input" class="input-field" type="password" required>
+        
+        <label class="label" for="confirmar-senha-input">Confirmar Nova Senha</label>
+        <input id="confirmar-senha-input" class="input-field" type="password" required>
+
+        <button id="btn-redefinir" class="redefinir-btn">Redefinir Senha</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 1. Pegar o token da URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+
+    document.getElementById('btn-redefinir').addEventListener('click', async () => {
+        const novaSenha = document.getElementById('senha-input').value;
+        const confirmarSenha = document.getElementById('confirmar-senha-input').value;
+        const mensagemDiv = document.getElementById('mensagem');
+        const botao = document.getElementById('btn-redefinir');
+
+        // 2. Validar senhas
+        if (!novaSenha || !confirmarSenha) {
+            mensagemDiv.textContent = 'Preencha os dois campos de senha.';
+            mensagemDiv.className = 'erro';
+            return;
+        }
+
+        if (novaSenha !== confirmarSenha) {
+            mensagemDiv.textContent = 'As senhas não coincidem.';
+            mensagemDiv.className = 'erro';
+            return;
+        }
+
+        if (novaSenha.length < 6) {
+             mensagemDiv.textContent = 'A senha deve ter no mínimo 6 caracteres.';
+            mensagemDiv.className = 'erro';
+            return;
+        }
+
+        if (!token) {
+            mensagemDiv.textContent = 'Token de redefinição ausente. Solicite um novo link.';
+            mensagemDiv.className = 'erro';
+            return;
+        }
+
+        botao.disabled = true;
+        botao.textContent = 'Redefinindo...';
+        mensagemDiv.textContent = '';
+        mensagemDiv.className = '';
+
+        try {
+            // 3. Enviar para o servidor
+            const response = await fetch('http://localhost:3000/redefinir-senha', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ token, novaSenha })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                mensagemDiv.textContent = data.message;
+                mensagemDiv.className = 'sucesso';
+                
+                // Redireciona para o login após 3 segundos
+                setTimeout(() => {
+                    window.location.href = 'TelaDeLogin.html';
+                }, 3000);
+
+            } else {
+                // Erro (ex: token expirado, inválido)
+                mensagemDiv.textContent = data.message || 'Ocorreu um erro.';
+                mensagemDiv.className = 'erro';
+                botao.disabled = false;
+                botao.textContent = 'Redefinir Senha';
+            }
+
+        } catch (error) {
+            console.error('Erro ao redefinir senha:', error);
+            mensagemDiv.textContent = 'Erro de conexão. Tente novamente.';
+            mensagemDiv.className = 'erro';
+            botao.disabled = false;
+            botao.textContent = 'Redefinir Senha';
+        }
+    });
+  </script>
+
+</body>
+</html>

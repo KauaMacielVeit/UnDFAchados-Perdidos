@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white; /* Fundo branco */
+      padding-top: 90px; /* Mantido para não esconder conteúdo atrás do header fixo */
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      /* Sombra removida → elimina a "separação" visual */
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .cadastrar, .entrar {
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 12px 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+
+    .cadastrar {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      border: none;
+    }
+
+    .cadastrar:hover {
+      background: rgb(86, 62, 136);
+    }
+
+    .cadastrar:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    .entrar {
+      background-color: rgb(245, 247, 250);
+      color: rgb(40, 40, 40);
+      border: 1px solid rgb(190, 200, 215);
+    }
+
+    .entrar:hover {
+      border-color: rgb(40, 40, 40);
+    }
+
+    .entrar:active {
+      background-color: rgb(92, 92, 92);
+      border-color: rgb(92, 92, 92);
+      color: white;
+    }
+
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 90px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    
+    .success-box {
+      background-color: white;
+      padding: 40px;
+      border-radius: 8px;
+      /* Mantive a sombra aqui apenas no box de sucesso, já que não é uma "separação de layout" */
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      max-width: 450px;
+      margin-bottom: 80px;
+    }
+
+    .success-title {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .success-message {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      font-size: 16px;
+    }
+
+    .success-message strong {
+      color: #333;
+      font-weight: 600;
+    }
+
+    .check-email {
+      font-size: 14px;
+      color: #777;
+      margin-top: 10px;
+    }
+
+    .voltar-login {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: rgb(100, 73, 158);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .voltar-login:hover {
+      color: rgb(86, 62, 136);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="buttons">
+      <button class="entrar">Entrar</button>
+      <button class="cadastrar">Cadastrar</button>
+    </div>
+  </header>
+
+  <main class="login-container">
+    <div class="success-box">
+      <h1 class="success-title">Link enviado com sucesso!</h1>
+      <p class="success-message">
+        Enviamos um link de recuperação de senha para o e-mail cadastrado.<br>
+        Por favor, <strong>verifique sua caixa de entrada (e também a de spam)</strong> e siga as instruções.
+      </p>
+      <p class="check-email">O link expira em 15 minutos.</p>
+      <a href="TelaDeLogin.html" class="voltar-login">Voltar para login</a>
+    </div>
+  </main>
+
+</body>
+</html>

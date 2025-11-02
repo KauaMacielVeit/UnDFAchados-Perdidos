@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --roxo-principal: #64499e;
+      --roxo-escuro: #563e88;
+      --cinza-claro: #f9f9f9;
+      --texto: #1e1e1e;
+      --sidebar-bg: #ffffff;
+      --sidebar-active: #f0f0ff;
+      --sidebar-border: #e0e0e0;
+    }
+
+    html {
+      overflow-y: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      box-sizing: border-box;
+      color: var(--texto);
+      display: flex;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      color: #282828;
+      font-weight: 500;
+      padding-right: 60px;
+    }
+
+    .user-menu strong {
+      color: var(--roxo-principal);
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: var(--sidebar-bg);
+      position: fixed;
+      top: 90px;
+      left: 0;
+      bottom: 0;
+      padding: 20px 0;
+      box-sizing: border-box;
+      z-index: 1001;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      margin: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      font-weight: 500;
+      color: #444;
+      text-decoration: none;
+    }
+
+    .sidebar-item:hover {
+      background-color: var(--sidebar-active);
+    }
+
+    .sidebar-item.active {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+
+    .sidebar-item svg {
+      margin-right: 10px;
+      color: var(--roxo-principal);
+    }
+
+    .sidebar-item.sair {
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+
+    .sidebar-item.sair svg {
+      color: var(--roxo-principal);
+    }
+
+    .sidebar-item.sair:hover {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+    }
+
+    .main-content {
+      margin-left: 240px;
+      width: calc(100% - 240px);
+      min-height: calc(100vh - 90px);
+      display: flex;
+      justify-content: center;
+      padding: 0 20px 40px;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #eee;
+      box-sizing: border-box;
+      margin-top: 90px;
+    }
+
+    .form-container h2 {
+      color: var(--roxo-principal);
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-weight: 500;
+      color: #333;
+      font-size: 13px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: border-color 0.2s;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--roxo-principal);
+      box-shadow: 0 0 0 2px rgba(100, 73, 158, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 45px;
+      resize: vertical;
+    }
+
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .upload-btn:hover {
+      background-color: #e9e9e9;
+      border-color: #ccc;
+    }
+
+    .upload-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--roxo-principal);
+    }
+
+    .file-display {
+      font-size: 12px;
+      color: #777;
+      padding: 8px 12px;
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      word-break: break-all;
+      min-height: 18px;
+      margin-top: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--roxo-principal);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-top: 6px;
+      box-sizing: border-box;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--roxo-escuro);
+    }
+
+    .submit-btn:active {
+      background-color: rgb(71, 50, 113);
+    }
+    
+    /* Adicionando estilo para o botão desabilitado */
+    .submit-btn:disabled {
+      background-color: #9e9e9e; /* Cor cinza para desabilitado */
+      cursor: not-allowed;
+    }
+
+
+    @media (max-width: 800px) {
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 0 15px 30px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .form-container {
+        padding: 18px;
+        max-width: 100%;
+        margin-top: 40px;
+      }
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
+        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbmRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="user-menu">
+      <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <a href="ConfigurarTelaDeObjetosPerdidos.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      Objetos Perdidos
+    </a>
+
+    <a href="TelaDeRegistrarObjetos.html" class="sidebar-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Registrar Objeto
+    </a>
+
+    <a href="ConfigurarTelaDeMeuPerfil.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-5.656-3.656L12 17l-2.344-2.344A4 4 0 0 0 4 17v2"></path>
+        <circle cx="12" cy="9" r="4"></circle>
+      </svg>
+      Meu Perfil
+    </a>
+
+    <a href="TelaInicial.html" class="sidebar-item sair" onclick="sair()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      Sair
+    </a>
+  </aside>
+
+  <main class="main-content">
+    <div class="form-container">
+      <h2>Registrar Objeto</h2>
+      <form id="form-registrar-objeto">
+        <div class="form-group">
+          <label for="nome-objeto">Nome do Objeto</label>
+          <input type="text" id="nome-objeto" placeholder="Ex: Chave de carro" required>
+        </div>
+        <div class="form-group">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" placeholder="Cor, marca, detalhes..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="local">Local</label>
+          <input type="text" id="local" placeholder="Ex: Biblioteca Central" required>
+        </div>
+        <div class="form-group">
+          <label for="data">Data</label>
+          <input type="text" id="data" placeholder="dd/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" required>
+        </div>
+        <div class="form-group">
+          <label for="foto-objeto">Foto do Objeto</label>
+          <input type="file" id="foto-objeto" name="foto-objeto" accept="image/*" style="display: none;">
+          <button type="button" class="upload-btn" onclick="document.getElementById('foto-objeto').click()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Selecionar Foto
+          </button>
+          <div id="file-name" class="file-display">Nenhum arquivo selecionado</div>
+        </div>
+        <button type="submit" class="submit-btn">Registrar</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
+    document.getElementById('nome-usuario').textContent = nomeUsuario;
+
+    document.getElementById('foto-objeto').addEventListener('change', function() {
+      const fileName = this.files[0] ? this.files[0].name : 'Nenhum arquivo selecionado';
+      document.getElementById('file-name').textContent = fileName;
+    });
+
+    document.getElementById('form-registrar-objeto').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const submitBtn = e.target.querySelector('.submit-btn');
+
+      // 1. Criar um objeto FormData
+      const formData = new FormData();
+
+      // 2. Adicionar os campos de texto ao FormData
+      formData.append('nome', document.getElementById('nome-objeto').value.trim());
+      formData.append('descricao', document.getElementById('descricao').value.trim());
+      formData.append('local', document.getElementById('local').value.trim());
+      formData.append('data', document.getElementById('data').value.trim());
+
+      // 3. Adicionar o arquivo de imagem
+      const fotoInput = document.getElementById('foto-objeto');
+      if (fotoInput.files.length > 0) {
+        // 'foto-objeto' DEVE ser o mesmo nome usado no upload.single() do Multer no Server.js
+        formData.append('foto-objeto', fotoInput.files[0]);
+      }
+
+      // Desabilitar botão para evitar cliques duplos
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+
+      try {
+        const response = await fetch('http://localhost:3000/registrar-objeto', {
+          method: 'POST',
+          // 4. Enviar o FormData
+          //    !! IMPORTANTE: NÃO defina o 'Content-Type'. 
+          //    O navegador fará isso automaticamente (multipart/form-data)
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert(result.message);
+          document.getElementById('form-registrar-objeto').reset();
+          document.getElementById('file-name').textContent = 'Nenhum arquivo selecionado';
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro na requisição:', error);
+        alert('Erro de conexão com o servidor.');
+      } finally {
+        // Reabilitar o botão
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Registrar';
+      }
+    });
+
+    function sair() {
+      localStorage.removeItem('nomeUsuario');
+      // Atualizado para redirecionar para TelaInicial.html, como no seu código original
+      window.location.href = 'TelaInicial.html';
+    }
+  </script>
+  </body>
+</html>

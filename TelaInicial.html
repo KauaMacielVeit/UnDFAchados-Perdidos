@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --roxo-principal: #64499e;
+      --roxo-escuro: #563e88;
+      --texto: #1e1e1e;
+    }
+
+    /* Garante que HTML e BODY sejam 100% brancos */
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      color: var(--texto);
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    /* Header fixo - SEM SOMBRAS */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .cadastrar, .entrar {
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 12px 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+
+    .cadastrar {
+      background-color: var(--roxo-principal);
+      color: white;
+      border: none;
+    }
+
+    .cadastrar:hover {
+      background: var(--roxo-escuro);
+    }
+
+    .cadastrar:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    .entrar {
+      background-color: #f5f7fa;
+      color: #282828;
+      border: 1px solid #bec8d7;
+    }
+
+    .entrar:hover {
+      border-color: #282828;
+    }
+
+    .entrar:active {
+      background-color: rgb(92, 92, 92);
+      border-color: rgb(92, 92, 92);
+      color: white;
+    }
+
+    /* Área principal */
+    .main-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start; /* Permite posicionar o boneco acima */
+      min-height: calc(100vh - 90px);
+      padding: 160px 80px 40px;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    .content {
+      max-width: 500px;
+      text-align: left;
+      background: white;
+    }
+
+    .content h1 {
+      font-size: 2.6rem;
+      color: var(--roxo-principal);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .content p {
+      font-size: 1.2rem;
+      color: #444;
+      margin-bottom: 40px;
+    }
+
+    /* Botões principais na área de conteúdo */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      margin-left: 0;
+      width: 220px;
+      background: white;
+    }
+
+    .action-buttons .entrar,
+    .action-buttons .cadastrar {
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Ilustração do boneco */
+    .illustration {
+      flex-shrink: 0;
+      width: 400px;
+      height: auto;
+      margin-left: 20px; /* 👈 Movido para a esquerda (era 40px) */
+      margin-right: 150px;
+      transform: translateY(-30px); /* Mantém o deslocamento para cima */
+    }
+
+    .illustration img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Estilos de outros botões (não usados aqui, mas mantidos) */
+    .btn {
+      font-size: 18px;
+      padding: 16px 40px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .buscar {
+      background-color: var(--roxo-principal);
+      color: white;
+    }
+
+    .buscar:hover {
+      background-color: var(--roxo-escuro);
+    }
+
+    .buscar:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    .registrar {
+      background-color: white;
+      color: var(--roxo-principal);
+      border: 2px solid var(--roxo-principal);
+    }
+
+    .registrar:hover {
+      background-color: #f4f0fc;
+    }
+
+    /* Responsividade */
+    @media (max-width: 800px) {
+      .main-section {
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 20px;
+        background: white;
+      }
+
+      .content {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .action-buttons {
+        align-items: center;
+        margin-left: 0;
+        width: auto;
+      }
+
+      .illustration {
+        width: 250px;
+        margin-left: 0; /* Já estava bom para mobile */
+        margin-top: 20px;
+        transform: translateY(-20px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
+        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+  </header>
+
+  <main class="main-section">
+    <div class="content">
+      <h1>Perdeu algo na UnDF?<br>Encontre aqui!</h1>
+      <p>Achou algum objeto?<br>Ajude o dono a recuperar!</p>
+
+      <div class="action-buttons">
+        <button class="entrar" onclick="window.location.href='TelaDeLogin.html'">Entrar</button>
+        <button class="cadastrar" onclick="window.location.href='TelaDeCadastro.html'">Cadastrar</button>
+      </div>
+    </div>
+
+    <!-- Ilustração do boneco -->
+    <div class="illustration">
+      <img src="boneco.png" alt="Ilustração de pessoa procurando objeto"
+        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgMzAwIDMwMCI+PHRleHQgeD0iODAiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSIjNjQ0OTllIj5Cb25lY288L3RleHQ+PC9zdmc+';">
+    </div>
+  </main>
+
+</body>
+</html>

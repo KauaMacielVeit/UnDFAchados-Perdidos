@@ -1,0 +1,1 @@
+Editar bugs da página de login e da página de cadastro também

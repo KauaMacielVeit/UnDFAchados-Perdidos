@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UnDF Achados & Perdidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      padding-top: 90px;
+      box-sizing: border-box;
+      overflow-y: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+    .buttons {
+      display: flex;
+      gap: 15px;
+    }
+    .cadastrar, .entrar {
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 12px 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+    .cadastrar {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      border: none;
+    }
+    .cadastrar:hover {
+      background: rgb(86, 62, 136);
+    }
+    .cadastrar:active {
+      background-color: rgb(71, 50, 113);
+    }
+    .entrar {
+      background-color: rgb(245, 247, 250);
+      color: rgb(40, 40, 40);
+      border: 1px solid rgb(190, 200, 215);
+    }
+    .entrar:hover {
+      border-color: rgb(40, 40, 40);
+    }
+    .entrar:active {
+      background-color: rgb(92, 92, 92);
+      border-color: rgb(92, 92, 92);
+      color: white;
+    }
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh - 90px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .login-box {
+      background-color: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+    .login-form {
+      width: 100%;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .aviso {
+      color: rgb(92, 92, 92);
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 16px;
+    }
+    .aviso strong {
+      color: #5c5c5c;
+    }
+    .campo-label {
+      color: rgb(92, 92, 92);
+      font-size: 16px;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .input-field {
+      padding: 12px;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+    }
+    .entrar_do_login {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .entrar_do_login:hover {
+      background: rgb(86, 62, 136);
+    }
+    .entrar_do_login:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    /* Estilo para mensagens de erro */
+    #erro-msg {
+      color: #d32f2f;
+      font-size: 14px;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="buttons">
+      <button class="entrar">Entrar</button>
+      <button class="cadastrar">Cadastrar</button>
+    </div>
+  </header>
+
+  <main class="login-container">
+    <div class="login-box"> 
+      <div class="login-form">
+        <form id="cadastro-form">
+          <p class="aviso">Para cadastrar na <strong>plataforma</strong>,<br>registre os seus dados:</p>
+          
+          <label class="campo-label" for="nome-input">Nome Completo</label>
+          <input id="nome-input" class="input-field" type="text" placeholder="Seu nome completo" required>
+
+          <label class="campo-label" for="cpf-input">CPF</label>
+          <input id="cpf-input" class="input-field" type="text" placeholder="000.000.000-00" maxlength="14">
+
+          <label class="campo-label" for="email-input">E-mail</label>
+          <input id="email-input" class="input-field" type="email" placeholder="seuemail@email.com" required>
+          
+          <label class="campo-label" for="senha-input">Senha</label>
+          <input id="senha-input" class="input-field" type="password" placeholder="Sua senha" required>
+          
+          <button class="entrar_do_login" type="submit">Cadastrar</button>
+          
+          <div id="erro-msg"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+<script>
+document.querySelector("#cadastro-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const nome = document.querySelector("#nome-input").value;
+  const email = document.querySelector("#email-input").value;
+  const senha = document.querySelector("#senha-input").value;
+  const erroMsg = document.getElementById("erro-msg");
+  erroMsg.textContent = ""; // Limpa mensagens anteriores
+
+  try {
+    const resposta = await fetch("http://localhost:3000/cadastro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, email, senha }),
+    });
+
+    const dados = await resposta.json();
+
+    if (resposta.ok) {
+      window.location.href = 'TelaDeCodigoNoEmailCadastrado.html';
+    } else {
+      erroMsg.textContent = dados.message || "Erro desconhecido. Tente novamente.";
+    }
+
+  } catch (error) {
+    console.error("Erro de conexão:", error);
+    erroMsg.textContent = "Não foi possível conectar ao servidor. Verifique sua conexão.";
+  }
+});
+</script>
+
+</body>
+</html>

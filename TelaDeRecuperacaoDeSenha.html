@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recuperar Senha - UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      padding-top: 90px; 
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .cadastrar, .entrar {
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 12px 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+
+    .cadastrar {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      border: none;
+    }
+
+    .cadastrar:hover {
+      background: rgb(86, 62, 136);
+    }
+
+    .cadastrar:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    .entrar {
+      background-color: rgb(245, 247, 250);
+      color: rgb(40, 40, 40);
+      border: 1px solid rgb(190, 200, 215);
+    }
+
+    .entrar:hover {
+      border-color: rgb(40, 40, 40);
+    }
+
+    .entrar:active {
+      background-color: rgb(92, 92, 92);
+      border-color: rgb(92, 92, 92);
+      color: white;
+    }
+
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 90px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    
+    .login-box {
+      background-color: white;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .login-form {
+      width: 350px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .aviso {
+      color: rgb(92, 92, 92);
+      margin-bottom: 25px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .aviso strong {
+      color: #5c5c5c;
+    }
+
+    .E-mail {
+      color: rgb(92, 92, 92);
+      font-size: 18px;
+    }
+    
+    #email-input {
+        margin-top: 8px;
+    }
+
+    .email-search-bar {
+      padding: 14px;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 18px;
+      box-sizing: border-box;
+      margin-bottom: 20px;
+    }
+
+    .enviar-link {
+      background-color: rgb(100, 73, 158);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .enviar-link:hover {
+      background: rgb(86, 62, 136);
+    }
+
+    .enviar-link:active {
+      background-color: rgb(71, 50, 113);
+    }
+
+    .voltar-login {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: rgb(100, 73, 158);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .voltar-login:hover {
+      color: rgb(86, 62, 136);
+      text-decoration: underline;
+    }
+
+    /* NOVO: Estilo para mensagens de erro/sucesso */
+    #mensagem {
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    .sucesso { color: green; }
+    .erro { color: red; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo" onclick="window.location.href='TelaDeLogin.html'">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="buttons">
+      <button class="entrar" onclick="window.location.href='TelaDeLogin.html'">Entrar</button>
+      <button class="cadastrar" onclick="window.location.href='TelaDeCadastro.html'">Cadastrar</button>
+    </div>
+  </header>
+
+  <main class="login-container">
+    <div class="login-box"> 
+      <div class="login-form">
+        <p class="aviso">Informe seu <strong>e-mail cadastrado</strong><br>para receber o link de recuperação de senha:</p>
+        
+        <div id="mensagem"></div>
+        
+        <label class="E-mail" for="email-input">E-mail</label>
+        <input id="email-input" class="email-search-bar" type="email" placeholder="seuemail@email.com" required>
+        
+        <button id="btn-enviar-link" class="enviar-link">Enviar link de recuperação</button>
+
+        <a href="TelaDeLogin.html" class="voltar-login">Voltar para login</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('btn-enviar-link').addEventListener('click', async () => {
+        const email = document.getElementById('email-input').value;
+        const mensagemDiv = document.getElementById('mensagem');
+        const botao = document.getElementById('btn-enviar-link');
+
+        if (!email) {
+            mensagemDiv.textContent = 'Por favor, informe seu e-mail.';
+            mensagemDiv.className = 'erro';
+            return;
+        }
+
+        botao.disabled = true;
+        botao.textContent = 'Enviando...';
+        mensagemDiv.textContent = '';
+        mensagemDiv.className = '';
+
+        try {
+            const response = await fetch('http://localhost:3000/solicitar-recuperacao', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                mensagemDiv.textContent = data.message;
+                mensagemDiv.className = 'sucesso';
+                
+                setTimeout(() => {
+                    window.location.href = 'TelaDeEmailDeRecuperacaoDeSenhaEnviado.html';
+                }, 3000);
+
+            } else {
+                mensagemDiv.textContent = data.message || 'Ocorreu um erro.';
+                mensagemDiv.className = 'erro';
+                botao.disabled = false;
+                botao.textContent = 'Enviar link de recuperação';
+            }
+
+        } catch (error) {
+            console.error('Erro ao solicitar recuperação:', error);
+            mensagemDiv.textContent = 'Erro de conexão. Tente novamente.';
+            mensagemDiv.className = 'erro';
+            botao.disabled = false;
+            botao.textContent = 'Enviar link de recuperação';
+        }
+    });
+  </script>
+
+</body>
+</html>

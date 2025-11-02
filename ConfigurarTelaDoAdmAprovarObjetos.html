@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>UnDF Achados & Perdidos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --roxo-principal: #64499e;
+      --roxo-escuro: #563e88;
+      --cinza-claro: #f9f9f9;
+      --texto: #1e1e1e;
+      --sidebar-bg: #ffffff;
+      --sidebar-active: #f0f0ff;
+      --sidebar-border: #e0e0e0;
+    }
+
+    html, body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      box-sizing: border-box;
+      color: var(--texto);
+      display: flex;
+      height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      color: #282828;
+      font-weight: 500;
+      padding-right: 60px;
+    }
+
+    .user-menu strong {
+      color: var(--roxo-principal);
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: var(--sidebar-bg);
+      position: fixed;
+      top: 90px;
+      left: 0;
+      bottom: 0;
+      padding: 20px 0;
+      box-sizing: border-box;
+      z-index: 1001;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      margin: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      font-weight: 500;
+      color: #444;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .sidebar-item:hover {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+    }
+
+    .sidebar-item.active {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+
+    .sidebar-item svg {
+      margin-right: 10px;
+      color: var(--roxo-principal);
+      stroke: var(--roxo-principal);
+      transition: color 0.2s ease, stroke 0.2s ease;
+    }
+
+    .sidebar-item:hover svg,
+    .sidebar-item.active svg {
+      color: var(--roxo-principal);
+      stroke: var(--roxo-principal);
+    }
+
+    .sidebar-item.sair {
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      /* Ajuste aqui: padding-top diminuído de 130px para 110px */
+      padding: 110px 40px 40px 40px;
+      background: white;
+      box-sizing: border-box;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 800px) {
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 110px 20px 30px 20px; /* Ajustado aqui também para consistência */
+      }
+
+      .sidebar {
+        display: none;
+      }
+    }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* === BOTÕES === */
+    .btn-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .btn-aprovar {
+      background-color: #5cb85c;
+    }
+    .btn-aprovar:hover {
+      background-color: #4cae4c;
+    }
+
+    .btn-rejeitar {
+      background-color: #d9534f;
+    }
+    .btn-rejeitar:hover {
+      background-color: #c9302c;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
+           onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbmRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="user-menu">
+      <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <a href="ConfigurarTelaDoAdmAprovarObjetos.html" class="sidebar-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"></path>
+      </svg>
+      Aprovar Objetos
+    </a>
+
+    <a href="ConfigurarTeladeApagarObjetos.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+      </svg>
+      Apagar Objetos
+    </a>
+
+    <a href="ConfigurarTelaDeMeuPerfil.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 00-5.656-3.656L12 17l-2.344-2.344A4 4 0 004 17v2"></path>
+        <circle cx="12" cy="9" r="4"></circle>
+      </svg>
+      Meu Perfil
+    </a>
+
+    <a href="TelaInicial.html" class="sidebar-item sair" onclick="sair()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      Sair
+    </a>
+  </aside>
+
+  <main class="main-content">
+    <div class="content-wrapper">
+      <h2 style="color: var(--roxo-principal); margin-bottom: 20px; white-space: nowrap;">Aprovar Objetos Pendentes</h2>
+      <div id="lista-objetos" style="display: flex; flex-direction: column; gap: 20px;">
+        <p id="carregando">Carregando objetos pendentes...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const email = localStorage.getItem('emailUsuario');
+    const isAdmin = email === 'admundfachadosperdidos@gmail.com';
+
+    if (!isAdmin) {
+      alert('Acesso negado. Apenas administradores podem acessar esta página.');
+      window.location.href = 'ConfigurarTelaDeObjetosPerdidos.html';
+    }
+
+    const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
+    document.getElementById('nome-usuario').textContent = nomeUsuario;
+
+    function formatarData(dataISO) {
+      const data = new Date(dataISO);
+      const dia = String(data.getDate()).padStart(2, '0');
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const ano = data.getFullYear();
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    async function carregarObjetosPendentes() {
+      try {
+        const response = await fetch('http://localhost:3000/objetos-pendentes');
+        const objetos = await response.json();
+
+        const listaElement = document.getElementById('lista-objetos');
+        const carregandoElement = document.getElementById('carregando');
+        if (carregandoElement) carregandoElement.remove();
+
+        if (objetos.length === 0) {
+          listaElement.innerHTML = '<p>Nenhum objeto pendente de aprovação.</p>';
+          return;
+        }
+
+        objetos.forEach(obj => {
+          const card = document.createElement('div');
+          card.style = `
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+          `;
+
+          const fotoHtml = obj.foto_url
+            ? `<img src="${obj.foto_url}" alt="Foto do Objeto" style="max-width: 50%; height: auto; border-radius: 4px; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto;">`
+            : `<div style="height: 150px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-radius: 4px; margin-bottom: 10px;">Sem foto</div>`;
+
+
+          card.innerHTML = `
+            <h3 style="color: var(--roxo-principal); margin-top: 0;">${obj.nome}</h3>
+            <p><strong>Descrição:</strong> ${obj.descricao}</p>
+            <p><strong>Local:</strong> ${obj.local}</p>
+            <p><strong>Data:</strong> ${formatarData(obj.data)}</p>
+            ${fotoHtml}
+            <div class="btn-container">
+              <button onclick="aprovarObjeto(${obj.id})" class="btn btn-aprovar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                Aprovar
+              </button>
+              <button onclick="rejeitarObjeto(${obj.id}, this)" class="btn btn-rejeitar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                Rejeitar
+              </button>
+            </div>
+          `;
+          listaElement.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error('Erro ao carregar objetos:', error);
+        document.getElementById('lista-objetos').innerHTML = '<p>Erro ao carregar objetos. Tente novamente mais tarde.</p>';
+      }
+    }
+
+    async function aprovarObjeto(id) {
+      if (!confirm('Tem certeza que deseja aprovar este objeto?')) return;
+      try {
+        const response = await fetch(`http://localhost:3000/objeto/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'aprovado' })
+        });
+        const result = await response.json();
+        if (response.ok) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro ao aprovar:', error);
+        alert('Erro de conexão com o servidor.');
+      }
+    }
+
+    async function rejeitarObjeto(id, botao) {
+      if (!confirm('Tem certeza que deseja rejeitar este objeto?')) return;
+      try {
+        const response = await fetch(`http://localhost:3000/objeto/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'rejeitado' })
+        });
+        const result = await response.json();
+        if (response.ok) {
+          alert(result.message);
+          botao.closest('div[style*="border"]')?.remove();
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro ao rejeitar:', error);
+        alert('Erro de conexão com o servidor.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', carregarObjetosPendentes);
+
+    function sair() {
+      localStorage.removeItem('nomeUsuario');
+      localStorage.removeItem('emailUsuario');
+      window.location.href = 'TelaInicial.html';
+    }
+  </script>
+
+</body>
+</html>
