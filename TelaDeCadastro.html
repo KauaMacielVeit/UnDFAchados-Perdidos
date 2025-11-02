@@ -137,8 +137,6 @@
     .entrar_do_login:active {
       background-color: rgb(71, 50, 113);
     }
-
-    /* Estilo para mensagens de erro */
     #erro-msg {
       color: #d32f2f;
       font-size: 14px;
@@ -149,7 +147,6 @@
   </style>
 </head>
 <body>
-
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
@@ -159,64 +156,86 @@
       <button class="cadastrar">Cadastrar</button>
     </div>
   </header>
-
   <main class="login-container">
     <div class="login-box"> 
       <div class="login-form">
         <form id="cadastro-form">
           <p class="aviso">Para cadastrar na <strong>plataforma</strong>,<br>registre os seus dados:</p>
-          
           <label class="campo-label" for="nome-input">Nome Completo</label>
           <input id="nome-input" class="input-field" type="text" placeholder="Seu nome completo" required>
-
           <label class="campo-label" for="cpf-input">CPF</label>
-          <input id="cpf-input" class="input-field" type="text" placeholder="000.000.000-00" maxlength="14">
-
+          <input id="cpf-input" class="input-field" type="text" placeholder="000.000.000-00" maxlength="14" required>
           <label class="campo-label" for="email-input">E-mail</label>
           <input id="email-input" class="input-field" type="email" placeholder="seuemail@email.com" required>
-          
           <label class="campo-label" for="senha-input">Senha</label>
           <input id="senha-input" class="input-field" type="password" placeholder="Sua senha" required>
-          
           <button class="entrar_do_login" type="submit">Cadastrar</button>
-          
           <div id="erro-msg"></div>
         </form>
       </div>
     </div>
   </main>
 
-<script>
-document.querySelector("#cadastro-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const nome = document.querySelector("#nome-input").value;
-  const email = document.querySelector("#email-input").value;
-  const senha = document.querySelector("#senha-input").value;
-  const erroMsg = document.getElementById("erro-msg");
-  erroMsg.textContent = ""; // Limpa mensagens anteriores
-
-  try {
-    const resposta = await fetch("http://localhost:3000/cadastro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome, email, senha }),
-    });
-
-    const dados = await resposta.json();
-
-    if (resposta.ok) {
-      window.location.href = 'TelaDeCodigoNoEmailCadastrado.html';
-    } else {
-      erroMsg.textContent = dados.message || "Erro desconhecido. Tente novamente.";
+  <script>
+    // Formatação automática do CPF em tempo real
+    function formatarCPF(cpf) {
+      // Remove tudo que não é dígito
+      cpf = cpf.replace(/\D/g, '');
+      // Limita a 11 dígitos
+      if (cpf.length > 11) {
+        cpf = cpf.slice(0, 11);
+      }
+      // Aplica máscara conforme o comprimento
+      if (cpf.length <= 3) {
+        return cpf;
+      } else if (cpf.length <= 6) {
+        return `${cpf.slice(0, 3)}.${cpf.slice(3)}`;
+      } else if (cpf.length <= 9) {
+        return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6)}`;
+      } else {
+        return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9, 11)}`;
+      }
     }
 
-  } catch (error) {
-    console.error("Erro de conexão:", error);
-    erroMsg.textContent = "Não foi possível conectar ao servidor. Verifique sua conexão.";
-  }
-});
-</script>
+    document.getElementById('cpf-input').addEventListener('input', function(e) {
+      let valor = e.target.value;
+      e.target.value = formatarCPF(valor);
+    });
 
+    // Envio do formulário
+    document.querySelector("#cadastro-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.querySelector("#nome-input").value;
+      const cpf = document.querySelector("#cpf-input").value;
+      const email = document.querySelector("#email-input").value;
+      const senha = document.querySelector("#senha-input").value;
+      const erroMsg = document.getElementById("erro-msg");
+      erroMsg.textContent = "";
+
+      // Validação de formato do CPF
+      const cpfRegex = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/;
+      if (!cpfRegex.test(cpf)) {
+        erroMsg.textContent = "CPF inválido. Use o formato 000.000.000-00.";
+        return;
+      }
+
+      try {
+        const resposta = await fetch("http://localhost:3000/cadastro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, cpf, email, senha }),
+        });
+        const dados = await resposta.json();
+        if (resposta.ok) {
+          window.location.href = 'TelaDeCodigoNoEmailCadastrado.html';
+        } else {
+          erroMsg.textContent = dados.message || "Erro desconhecido. Tente novamente.";
+        }
+      } catch (error) {
+        console.error("Erro de conexão:", error);
+        erroMsg.textContent = "Não foi possível conectar ao servidor. Verifique sua conexão.";
+      }
+    });
+  </script>
 </body>
 </html>

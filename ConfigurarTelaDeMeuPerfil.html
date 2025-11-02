@@ -3,24 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <title>UnDF Achados & Perdidos - Meu Perfil</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-
   <style>
     :root {
       --roxo-principal: #64499e;
       --roxo-escuro: #563e88;
       --texto: #1e1e1e;
     }
-
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
-
     body {
       font-family: 'Inter', sans-serif;
       background-color: white;
@@ -29,7 +25,6 @@
       flex-direction: column;
       min-height: 100vh;
     }
-
     .header {
       display: flex;
       justify-content: space-between;
@@ -38,17 +33,14 @@
       height: 90px;
       background-color: white;
     }
-
     .logo {
       width: 250px;
       cursor: pointer;
     }
-
     .logo img {
       width: 100%;
       display: block;
     }
-
     .user-menu {
       display: flex;
       align-items: center;
@@ -58,23 +50,19 @@
       font-weight: 500;
       padding-right: 60px;
     }
-
     .user-menu strong {
       color: var(--roxo-principal);
     }
-
     .app-container {
       display: flex;
       flex: 1;
       width: 100%;
     }
-
     .sidebar {
       width: 240px;
       background-color: white;
       padding: 20px 0;
     }
-
     .sidebar-item {
       display: flex;
       align-items: center;
@@ -88,36 +76,29 @@
       text-decoration: none;
       white-space: nowrap;
     }
-
     .sidebar-item:hover {
       background-color: #f0f0ff;
     }
-
     .sidebar-item.active {
       background-color: #f0f0ff;
       color: var(--roxo-principal);
       font-weight: 600;
     }
-
     .sidebar-item svg {
       margin-right: 10px;
       color: var(--roxo-principal);
     }
-
     .sidebar-item.sair {
       color: var(--roxo-principal);
       font-weight: 600;
     }
-
     .sidebar-item.sair svg {
       color: var(--roxo-principal);
     }
-
     .sidebar-item.sair:hover {
       background-color: #f0f0ff;
       color: var(--roxo-principal);
     }
-
     .main-content {
       flex: 1;
       padding: 30px;
@@ -127,27 +108,22 @@
       align-items: flex-start;
       padding-top: 10px;
     }
-
     @media (max-width: 800px) {
       .sidebar {
         display: none;
       }
-
       .main-content {
         padding: 20px;
         padding-top: 10px;
       }
-
       .header {
         padding: 16px 20px;
         height: auto;
       }
-
       .logo {
         width: 180px;
       }
     }
-
     .profile-container {
       width: 100%;
       max-width: 420px;
@@ -158,7 +134,6 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
       border: 1px solid #eee;
     }
-
     .profile-title {
       color: var(--roxo-principal);
       margin-top: 0;
@@ -167,20 +142,17 @@
       font-weight: 700;
       text-align: center;
     }
-
     .profile-content {
       display: flex;
       flex-direction: column;
       gap: 15px;
     }
-
     .profile-picture {
       display: flex;
       flex-direction: column;
       align-items: center;
       margin-bottom: 5px;
     }
-
     .profile-picture img {
       width: 80px;
       height: 80px;
@@ -189,7 +161,6 @@
       border: 2px solid var(--roxo-principal);
       margin-bottom: 8px;
     }
-
     .profile-picture button {
       background: none;
       border: none;
@@ -198,29 +169,24 @@
       font-weight: 600;
       font-size: 13px;
     }
-
     .profile-picture button:hover {
       text-decoration: underline;
     }
-
     .profile-info {
       display: flex;
       flex-direction: column;
       gap: 15px;
     }
-
     .info-group {
       display: flex;
       flex-direction: column;
     }
-
     .info-group label {
       font-weight: 600;
       margin-bottom: 5px;
       color: #666;
       font-size: 13px;
     }
-
     .info-group .info-value {
       padding: 10px 12px;
       border-radius: 6px;
@@ -230,12 +196,10 @@
       border: 1px solid #eee;
       color: #333;
     }
-
     .info-group .info-value.static {
       background-color: white;
       color: #777;
     }
-
     .info-group.editing input {
       width: 100%;
       padding: 10px 12px;
@@ -247,20 +211,17 @@
       color: #333;
       transition: border-color 0.2s;
     }
-
     .info-group.editing input:focus {
       outline: none;
       border-color: var(--roxo-principal);
       box-shadow: 0 0 0 2px rgba(100, 73, 158, 0.1);
     }
-
     .profile-actions {
       display: flex;
       justify-content: flex-end;
       gap: 12px;
       margin-top: 20px;
     }
-
     .btn {
       padding: 10px 18px;
       border: none;
@@ -271,28 +232,23 @@
       transition: all 0.2s;
       font-family: 'Inter', sans-serif;
     }
-
     .btn-primary {
       background-color: var(--roxo-principal);
       color: white;
     }
-
     .btn-primary:hover {
       background-color: var(--roxo-escuro);
     }
-
     .btn-secondary {
       background-color: #f0f0f0;
       color: #444;
     }
-
     .btn-secondary:hover {
       background-color: #e0e0e0;
     }
   </style>
 </head>
 <body>
-
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
@@ -302,7 +258,6 @@
       <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
     </div>
   </header>
-
   <div class="app-container">
     <aside class="sidebar">
       <a href="ConfigurarTelaDeObjetosPerdidos.html" class="sidebar-item">
@@ -312,7 +267,6 @@
         </svg>
         Objetos Perdidos
       </a>
-
       <a href="TelaDeRegistrarObjetos.html" class="sidebar-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -320,7 +274,6 @@
         </svg>
         Registrar Objeto
       </a>
-
       <a href="ConfigurarTelaDeMeuPerfil.html" class="sidebar-item active">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 00-5.656-3.656L12 17l-2.344-2.344A4 4 0 004 17v2"></path>
@@ -328,7 +281,6 @@
         </svg>
         Meu Perfil
       </a>
-
       <a href="TelaInicial.html" class="sidebar-item sair" onclick="sair()">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
@@ -338,11 +290,9 @@
         Sair
       </a>
     </aside>
-
     <main class="main-content">
       <div class="profile-container">
         <h1 class="profile-title">Meu Perfil</h1>
-        
         <div class="profile-content">
           <div class="profile-picture">
             <img id="profile-image" 
@@ -350,24 +300,20 @@
                  alt="Foto de Perfil">
             <button type="button" id="change-picture">Alterar Foto</button>
           </div>
-          
           <div class="profile-info">
             <div class="info-group" id="nome-group">
               <label for="nome">Nome Completo</label>
               <div class="info-value" id="nome-value">Carregando...</div>
             </div>
-            
             <div class="info-group">
               <label for="cpf">CPF</label>
               <div class="info-value static" id="cpf-value">000.000.000-00</div>
             </div>
-            
             <div class="info-group" id="email-group">
               <label for="email">E-mail</label>
               <div class="info-value" id="email-value">Carregando...</div>
             </div>
           </div>
-          
           <div class="profile-actions">
             <button type="button" class="btn btn-secondary" id="cancel-btn" style="display: none;">Cancelar</button>
             <button type="button" class="btn btn-primary" id="edit-btn">Editar Perfil</button>
@@ -376,9 +322,7 @@
       </div>
     </main>
   </div>
-
   <script>
-    // ✅ Garante que o DOM está carregado antes de executar
     document.addEventListener('DOMContentLoaded', () => {
       let isEditing = false;
       let originalData = {};
@@ -386,15 +330,17 @@
       // Carrega dados do localStorage
       const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
       const emailUsuario = localStorage.getItem('emailUsuario') || 'usuario@email.com';
+      const cpfUsuario = localStorage.getItem('cpfUsuario') || '000.000.000-00';
 
       document.getElementById('nome-usuario').textContent = nomeUsuario;
       document.getElementById('nome-value').textContent = nomeUsuario;
       document.getElementById('email-value').textContent = emailUsuario;
+      document.getElementById('cpf-value').textContent = cpfUsuario;
 
       originalData = {
         nome: nomeUsuario,
         email: emailUsuario,
-        cpf: '000.000.000-00'
+        cpf: cpfUsuario
       };
 
       // Botão Editar/Salvar
@@ -403,28 +349,23 @@
           isEditing = true;
           originalData.nome = document.getElementById('nome-value').textContent;
           originalData.email = document.getElementById('email-value').textContent;
-
           const nomeGroup = document.getElementById('nome-group');
           nomeGroup.classList.add('editing');
           nomeGroup.innerHTML = `
             <label for="nome">Nome Completo</label>
             <input type="text" id="nome-input" value="${originalData.nome}" class="info-value">
           `;
-
           const emailGroup = document.getElementById('email-group');
           emailGroup.classList.add('editing');
           emailGroup.innerHTML = `
             <label for="email">E-mail</label>
             <input type="email" id="email-input" value="${originalData.email}" class="info-value">
           `;
-
           document.getElementById('edit-btn').textContent = 'Salvar Alterações';
           document.getElementById('cancel-btn').style.display = 'block';
-
         } else {
           const nome = document.getElementById('nome-input').value.trim();
           const email = document.getElementById('email-input').value.trim();
-
           if (!nome) {
             alert('Por favor, insira seu nome.');
             return;
@@ -433,78 +374,65 @@
             alert('Por favor, insira um e-mail válido.');
             return;
           }
-
           document.getElementById('nome-value').textContent = nome;
           document.getElementById('email-value').textContent = email;
-
           const perfilAtualizado = {
             nome: nome,
             cpf: originalData.cpf,
             email: email
           };
-
           localStorage.setItem('perfilUsuario', JSON.stringify(perfilAtualizado));
           localStorage.setItem('nomeUsuario', nome);
           localStorage.setItem('emailUsuario', email);
           document.getElementById('nome-usuario').textContent = nome;
-
           isEditing = false;
-
           const nomeGroup = document.getElementById('nome-group');
           nomeGroup.classList.remove('editing');
           nomeGroup.innerHTML = `
             <label for="nome">Nome Completo</label>
             <div class="info-value" id="nome-value">${nome}</div>
           `;
-
           const emailGroup = document.getElementById('email-group');
           emailGroup.classList.remove('editing');
           emailGroup.innerHTML = `
             <label for="email">E-mail</label>
             <div class="info-value" id="email-value">${email}</div>
           `;
-
           document.getElementById('edit-btn').textContent = 'Editar Perfil';
           document.getElementById('cancel-btn').style.display = 'none';
           alert('Perfil atualizado com sucesso!');
         }
       });
 
-      // Botão Cancelar
       document.getElementById('cancel-btn').addEventListener('click', function() {
         isEditing = false;
-
         const nomeGroup = document.getElementById('nome-group');
         nomeGroup.classList.remove('editing');
         nomeGroup.innerHTML = `
           <label for="nome">Nome Completo</label>
           <div class="info-value" id="nome-value">${originalData.nome}</div>
         `;
-
         const emailGroup = document.getElementById('email-group');
         emailGroup.classList.remove('editing');
         emailGroup.innerHTML = `
           <label for="email">E-mail</label>
           <div class="info-value" id="email-value">${originalData.email}</div>
         `;
-
         document.getElementById('edit-btn').textContent = 'Editar Perfil';
         document.getElementById('cancel-btn').style.display = 'none';
       });
 
-      // Botão Alterar Foto
       document.getElementById('change-picture').addEventListener('click', function() {
         alert('Funcionalidade de alterar foto será implementada em breve!');
       });
 
-      // Função Sair
       window.sair = function() {
         localStorage.removeItem('nomeUsuario');
         localStorage.removeItem('emailUsuario');
+        localStorage.removeItem('cpfUsuario');
         window.location.href = 'TelaInicial.html';
       };
     });
   </script>
-
 </body>
 </html>
