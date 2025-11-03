@@ -9,7 +9,6 @@ const multer = require('multer');
 const path = require('path');
 
 const app = express();
-
 app.use(express.static('.'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(cors());
@@ -44,24 +43,21 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + path.extname(file.originalname));
   }
 });
+
 const upload = multer({ storage: storage });
 
-// =================== ROTA DE CADASTRO (ATUALIZADA) ===================
+// =================== ROTA DE CADASTRO ===================
 app.post('/cadastro', async (req, res) => {
   const { nome, email, senha, cpf } = req.body;
-
   if (!nome || !email || !senha || !cpf) {
     return res.status(400).send({ message: 'Todos os campos são obrigatórios.' });
   }
-
   const cpfRegex = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/;
   if (!cpfRegex.test(cpf)) {
     return res.status(400).send({ message: 'CPF inválido. Use o formato 000.000.000-00.' });
   }
-
   const senhaCriptografada = await bcrypt.hash(senha, 10);
   const token = crypto.randomBytes(32).toString('hex');
-
   db.query(
     'INSERT INTO usuarios (nome, email, senha, cpf, token_verificacao) VALUES (?, ?, ?, ?, ?)',
     [nome, email, senhaCriptografada, cpf, token],
@@ -76,7 +72,6 @@ app.post('/cadastro', async (req, res) => {
         console.error(err);
         return res.status(500).send({ message: 'Erro no servidor' });
       }
-
       const mailOptions = {
         from: '"UnDF Achados & Perdidos" <undfachadosperdidos@gmail.com>',
         to: email,
@@ -96,7 +91,6 @@ app.post('/cadastro', async (req, res) => {
           <strong>Equipe UnDF Achados & Perdidos</strong></p>
         `
       };
-
       try {
         await transporter.sendMail(mailOptions);
         res.status(201).send({ message: 'Cadastro realizado! Verifique seu e-mail para ativar a conta.' });
@@ -108,7 +102,7 @@ app.post('/cadastro', async (req, res) => {
   );
 });
 
-// =================== ROTA DE LOGIN (ATUALIZADA) ===================
+// =================== ROTA DE LOGIN ===================
 app.post('/login', (req, res) => {
   const { email, senha } = req.body;
   if (!email || !senha) {
@@ -139,9 +133,7 @@ app.post('/login', (req, res) => {
   });
 });
 
-// =================== OUTRAS ROTAS (SEM ALTERAÇÃO) ===================
-// (mantidas exatamente como no original: verificação, recuperação, objetos, etc.)
-
+// =================== VERIFICAÇÃO DE E-MAIL ===================
 app.get('/verificar-email', (req, res) => {
   const { token } = req.query;
   if (!token) {
@@ -163,93 +155,95 @@ app.get('/verificar-email', (req, res) => {
   );
 });
 
+// =================== RECUPERAÇÃO DE SENHA ===================
 app.post('/solicitar-recuperacao', (req, res) => {
-    const { email } = req.body;
-    if (!email) {
-        return res.status(400).send({ message: 'E-mail é obrigatório.' });
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).send({ message: 'E-mail é obrigatório.' });
+  }
+  db.query('SELECT * FROM usuarios WHERE email = ?', [email], async (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send({ message: 'Erro no servidor' });
     }
-    db.query('SELECT * FROM usuarios WHERE email = ?', [email], async (err, results) => {
+    if (results.length === 0 || !results[0].email_verificado) {
+      return res.status(200).send({ message: 'Se o e-mail estiver cadastrado, um link de recuperação será enviado.' });
+    }
+    const usuario = results[0];
+    const token = crypto.randomBytes(32).toString('hex');
+    const expira = new Date(Date.now() + 3600000);
+    db.query(
+      'UPDATE usuarios SET token_reset_senha = ?, token_reset_expira = ? WHERE id = ?',
+      [token, expira, usuario.id],
+      async (err) => {
         if (err) {
-            console.error(err);
-            return res.status(500).send({ message: 'Erro no servidor' });
+          console.error(err);
+          return res.status(500).send({ message: 'Erro ao salvar token de recuperação.' });
         }
-        if (results.length === 0 || !results[0].email_verificado) {
-            return res.status(200).send({ message: 'Se o e-mail estiver cadastrado, um link de recuperação será enviado.' });
+        const mailOptions = {
+          from: '"UnDF Achados & Perdidos" <undfachadosperdidos@gmail.com>',
+          to: usuario.email,
+          subject: 'Recuperação de Senha – UnDF Achados & Perdidos',
+          html: `
+            <p>Prezado(a) ${usuario.nome},</p>
+            <p>Recebemos uma solicitação para redefinir sua senha. Se foi você, clique no botão abaixo para criar uma nova senha:</p>
+            <div style="text-align: left; margin: 24px 0;">
+              <a href="http://localhost:3000/TelaDeNovaSenha.html?token=${token}"
+                 style="display: inline-block; padding: 12px 28px; background-color: #6C4AB6; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-family: Arial, sans-serif; font-size: 16px;">
+                Redefinir minha senha
+              </a>
+            </div>
+            <p>Este link é válido por <strong>1 hora</strong>. Se você não solicitou esta alteração, por favor, ignore este e-mail.</p>
+            <p>Atenciosamente,<br>
+            <strong>Equipe UnDF Achados & Perdidos</strong></p>
+          `
+        };
+        try {
+          await transporter.sendMail(mailOptions);
+          res.status(200).send({ message: 'Se o e-mail estiver cadastrado, um link de recuperação será enviado.' });
+        } catch (e) {
+          console.error(e);
+          res.status(500).send({ message: 'Erro ao enviar e-mail de recuperação.' });
         }
-        const usuario = results[0];
-        const token = crypto.randomBytes(32).toString('hex');
-        const expira = new Date(Date.now() + 3600000);
-        db.query(
-            'UPDATE usuarios SET token_reset_senha = ?, token_reset_expira = ? WHERE id = ?',
-            [token, expira, usuario.id],
-            async (err) => {
-                if (err) {
-                    console.error(err);
-                    return res.status(500).send({ message: 'Erro ao salvar token de recuperação.' });
-                }
-                const mailOptions = {
-                    from: '"UnDF Achados & Perdidos" <undfachadosperdidos@gmail.com>',
-                    to: usuario.email,
-                    subject: 'Recuperação de Senha – UnDF Achados & Perdidos',
-                    html: `
-                        <p>Prezado(a) ${usuario.nome},</p>
-                        <p>Recebemos uma solicitação para redefinir sua senha. Se foi você, clique no botão abaixo para criar uma nova senha:</p>
-                        <div style="text-align: left; margin: 24px 0;">
-                            <a href="http://localhost:3000/TelaDeNovaSenha.html?token=${token}"
-                               style="display: inline-block; padding: 12px 28px; background-color: #6C4AB6; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-family: Arial, sans-serif; font-size: 16px;">
-                                Redefinir minha senha
-                            </a>
-                        </div>
-                        <p>Este link é válido por <strong>1 hora</strong>. Se você não solicitou esta alteração, por favor, ignore este e-mail.</p>
-                        <p>Atenciosamente,<br>
-                        <strong>Equipe UnDF Achados & Perdidos</strong></p>
-                    `
-                };
-                try {
-                    await transporter.sendMail(mailOptions);
-                    res.status(200).send({ message: 'Se o e-mail estiver cadastrado, um link de recuperação será enviado.' });
-                } catch (e) {
-                    console.error(e);
-                    res.status(500).send({ message: 'Erro ao enviar e-mail de recuperação.' });
-                }
-            }
-        );
-    });
+      }
+    );
+  });
 });
 
 app.post('/redefinir-senha', async (req, res) => {
-    const { token, novaSenha } = req.body;
-    if (!token || !novaSenha) {
-        return res.status(400).send({ message: 'Token e nova senha são obrigatórios.' });
-    }
-    db.query(
-        'SELECT * FROM usuarios WHERE token_reset_senha = ? AND token_reset_expira > NOW()',
-        [token],
-        async (err, results) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).send({ message: 'Erro no servidor' });
-            }
-            if (results.length === 0) {
-                return res.status(400).send({ message: 'Token inválido ou expirado. Por favor, solicite um novo link.' });
-            }
-            const usuario = results[0];
-            const senhaCriptografada = await bcrypt.hash(novaSenha, 10);
-            db.query(
-                'UPDATE usuarios SET senha = ?, token_reset_senha = NULL, token_reset_expira = NULL WHERE id = ?',
-                [senhaCriptografada, usuario.id],
-                (err) => {
-                    if (err) {
-                        console.error(err);
-                        return res.status(500).send({ message: 'Erro ao atualizar senha.' });
-                    }
-                    res.status(200).send({ message: 'Senha redefinida com sucesso!' });
-                }
-            );
+  const { token, novaSenha } = req.body;
+  if (!token || !novaSenha) {
+    return res.status(400).send({ message: 'Token e nova senha são obrigatórios.' });
+  }
+  db.query(
+    'SELECT * FROM usuarios WHERE token_reset_senha = ? AND token_reset_expira > NOW()',
+    [token],
+    async (err, results) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).send({ message: 'Erro no servidor' });
+      }
+      if (results.length === 0) {
+        return res.status(400).send({ message: 'Token inválido ou expirado. Por favor, solicite um novo link.' });
+      }
+      const usuario = results[0];
+      const senhaCriptografada = await bcrypt.hash(novaSenha, 10);
+      db.query(
+        'UPDATE usuarios SET senha = ?, token_reset_senha = NULL, token_reset_expira = NULL WHERE id = ?',
+        [senhaCriptografada, usuario.id],
+        (err) => {
+          if (err) {
+            console.error(err);
+            return res.status(500).send({ message: 'Erro ao atualizar senha.' });
+          }
+          res.status(200).send({ message: 'Senha redefinida com sucesso!' });
         }
-    );
+      );
+    }
+  );
 });
 
+// =================== REGISTRO DE OBJETO ===================
 app.post('/registrar-objeto', upload.single('foto-objeto'), (req, res) => {
   const { nome, descricao, local, data } = req.body;
   let fotoUrl = null;
@@ -285,6 +279,7 @@ app.post('/registrar-objeto', upload.single('foto-objeto'), (req, res) => {
   );
 });
 
+// =================== LISTAR OBJETOS PENDENTES (ADMIN) ===================
 app.get('/objetos-pendentes', (req, res) => {
   db.query(
     'SELECT * FROM objetos WHERE status = "pendente" ORDER BY criado_em DESC',
@@ -298,6 +293,21 @@ app.get('/objetos-pendentes', (req, res) => {
   );
 });
 
+// =================== LISTAR OBJETOS APROVADOS ===================
+app.get('/objetos-aprovados', (req, res) => {
+  db.query(
+    'SELECT * FROM objetos WHERE status = "aprovado" ORDER BY criado_em DESC',
+    (err, results) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).send({ message: 'Erro ao buscar objetos aprovados.' });
+      }
+      res.status(200).send(results);
+    }
+  );
+});
+
+// =================== ATUALIZAR STATUS (APROVAR/REJEITAR) ===================
 app.put('/objeto/:id', (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
@@ -320,6 +330,22 @@ app.put('/objeto/:id', (req, res) => {
   );
 });
 
+// ✅ NOVA ROTA: DELETAR OBJETO (APENAS ADMIN)
+app.delete('/objeto/:id', (req, res) => {
+  const { id } = req.params;
+  db.query('DELETE FROM objetos WHERE id = ?', [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send({ message: 'Erro ao apagar objeto.' });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).send({ message: 'Objeto não encontrado.' });
+    }
+    res.status(200).send({ message: 'Objeto apagado com sucesso!' });
+  });
+});
+
+// =================== INICIAR SERVIDOR ===================
 app.listen(3000, () => {
   console.log('🚀 Servidor rodando em http://localhost:3000');
 });

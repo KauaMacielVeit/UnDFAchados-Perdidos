@@ -179,13 +179,10 @@
   <script>
     // Formatação automática do CPF em tempo real
     function formatarCPF(cpf) {
-      // Remove tudo que não é dígito
       cpf = cpf.replace(/\D/g, '');
-      // Limita a 11 dígitos
       if (cpf.length > 11) {
         cpf = cpf.slice(0, 11);
       }
-      // Aplica máscara conforme o comprimento
       if (cpf.length <= 3) {
         return cpf;
       } else if (cpf.length <= 6) {
@@ -202,9 +199,18 @@
       e.target.value = formatarCPF(valor);
     });
 
-    // Envio do formulário
+    // Envio do formulário com mudança de texto do botão
     document.querySelector("#cadastro-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      // Captura o botão de cadastro
+      const botaoCadastrar = document.querySelector(".entrar_do_login");
+      const textoOriginal = botaoCadastrar.textContent;
+
+      // Altera para "Cadastrando.."
+      botaoCadastrar.textContent = "Cadastrando..";
+      botaoCadastrar.disabled = true; // Evita envios duplicados
+
       const nome = document.querySelector("#nome-input").value;
       const cpf = document.querySelector("#cpf-input").value;
       const email = document.querySelector("#email-input").value;
@@ -212,10 +218,11 @@
       const erroMsg = document.getElementById("erro-msg");
       erroMsg.textContent = "";
 
-      // Validação de formato do CPF
       const cpfRegex = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/;
       if (!cpfRegex.test(cpf)) {
         erroMsg.textContent = "CPF inválido. Use o formato 000.000.000-00.";
+        botaoCadastrar.textContent = textoOriginal;
+        botaoCadastrar.disabled = false;
         return;
       }
 
@@ -230,11 +237,26 @@
           window.location.href = 'TelaDeCodigoNoEmailCadastrado.html';
         } else {
           erroMsg.textContent = dados.message || "Erro desconhecido. Tente novamente.";
+          botaoCadastrar.textContent = textoOriginal;
+          botaoCadastrar.disabled = false;
         }
       } catch (error) {
         console.error("Erro de conexão:", error);
         erroMsg.textContent = "Não foi possível conectar ao servidor. Verifique sua conexão.";
+        botaoCadastrar.textContent = textoOriginal;
+        botaoCadastrar.disabled = false;
       }
+    });
+  </script>
+
+  <script>
+    // Comportamento dos botões no header
+    document.querySelector('.entrar').addEventListener('click', () => {
+      window.location.href = 'TelaDeLogin.html';
+    });
+
+    document.querySelector('.cadastrar').addEventListener('click', () => {
+      // Nenhuma ação — usuário já está na página de cadastro
     });
   </script>
 </body>

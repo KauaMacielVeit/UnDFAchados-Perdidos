@@ -83,19 +83,16 @@ document.querySelector("#login-form").addEventListener("submit", async (e) => {
     const dados = await resposta.json();
 
     if (resposta.ok) {
-      // ✅ Salva todos os dados relevantes no localStorage, incluindo o CPF
       localStorage.setItem('nomeUsuario', dados.nome);
       localStorage.setItem('emailUsuario', dados.email);
-      localStorage.setItem('cpfUsuario', dados.cpf || '000.000.000-00'); // fallback caso não venha
+      localStorage.setItem('cpfUsuario', dados.cpf || '000.000.000-00');
 
-      // Redireciona com base no tipo de usuário
       if (dados.isAdmin) {
         window.location.href = "ConfigurarTelaDoAdmAprovarObjetos.html";
       } else {
         window.location.href = "ConfigurarTelaDeObjetosPerdidos.html";
       }
     } else {
-      // Exibe mensagem de erro vinda do backend
       alert(dados.message || "Erro ao fazer login. Verifique seus dados.");
     }
   } catch (error) {
@@ -103,6 +100,19 @@ document.querySelector("#login-form").addEventListener("submit", async (e) => {
     alert("Não foi possível conectar ao servidor. Tente novamente mais tarde.");
   }
 });
+</script>
+
+<script>
+  // Redirecionamento do botão "Cadastrar" no header
+  document.querySelector('.cadastrar').addEventListener('click', () => {
+    window.location.href = 'TelaDeCadastro.html';
+  });
+
+  // Botão "Entrar" no header: já está na página de login, então não faz nada
+  // (pode ser omitido, mas mantido para clareza visual e funcional)
+  document.querySelector('.entrar').addEventListener('click', () => {
+    // Nenhuma ação necessária — já está em TelaDeLogin.html
+  });
 </script>
 
 </body>

@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>UnDF Achados & Perdidos</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-
   <style>
     :root {
       --roxo-principal: #64499e;
@@ -18,11 +16,9 @@
       --sidebar-active: #f0f0ff;
       --sidebar-border: #e0e0e0;
     }
-
     html {
-      overflow: hidden; /* Evita scroll duplo */
+      overflow: hidden;
     }
-
     body {
       margin: 0;
       font-family: 'Inter', sans-serif;
@@ -30,11 +26,9 @@
       box-sizing: border-box;
       color: var(--texto);
       display: flex;
-      height: 100vh; /* Adicionado */
-      overflow: hidden; /* Adicionado */
+      height: 100vh;
+      overflow: hidden;
     }
-
-    /* Header fixo */
     .header {
       display: flex;
       justify-content: space-between;
@@ -49,17 +43,14 @@
       z-index: 1000;
       box-sizing: border-box;
     }
-
     .logo {
       width: 250px;
       cursor: pointer;
     }
-
     .logo img {
       width: 100%;
       display: block;
     }
-
     .user-menu {
       display: flex;
       align-items: center;
@@ -69,12 +60,9 @@
       font-weight: 500;
       padding-right: 60px;
     }
-
     .user-menu strong {
       color: var(--roxo-principal);
     }
-
-    /* Barra Lateral */
     .sidebar {
       width: 240px;
       background-color: var(--sidebar-bg);
@@ -86,7 +74,6 @@
       box-sizing: border-box;
       z-index: 1001;
     }
-
     .sidebar-item {
       display: flex;
       align-items: center;
@@ -98,127 +85,119 @@
       font-weight: 500;
       color: #444;
       text-decoration: none;
-      white-space: nowrap; /* ← Garante que o texto fique em uma única linha */
+      white-space: nowrap;
     }
-
     .sidebar-item:hover {
       background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
     }
-
     .sidebar-item.active {
       background-color: var(--sidebar-active);
       color: var(--roxo-principal);
       font-weight: 600;
     }
-
     .sidebar-item svg {
       margin-right: 10px;
       color: var(--roxo-principal);
     }
-
     .sidebar-item.sair {
       color: var(--roxo-principal);
       font-weight: 600;
     }
-
-    .sidebar-item.sair svg {
-      color: var(--roxo-principal);
-    }
-
-    .sidebar-item.sair:hover {
-      background-color: var(--sidebar-active);
-      color: var(--roxo-principal);
-    }
-
-    /* Área principal (conteúdo) */
     .main-content {
       margin-left: 240px;
       width: calc(100% - 240px);
-      min-height: 100vh; /* Garante altura total */
-      display: flex;
-      justify-content: center;
-      /* Padding ajustado: 90px (header) + 40px (espaço) = 130px */
-      padding: 130px 40px 40px 40px; 
+      min-height: 100vh;
+      padding: 110px 40px 40px 40px;
       background: white;
       box-sizing: border-box;
-      overflow-y: auto; /* Permite scroll APENAS no conteúdo */
+      overflow-y: auto;
     }
-
     @media (max-width: 800px) {
       .main-content {
         margin-left: 0;
         width: 100%;
-        padding: 110px 20px 30px 20px; /* 90px header + 20px espaço */
-        overflow-y: auto; /* Garante scroll no mobile */
+        padding: 110px 20px 30px 20px;
       }
-
       .sidebar {
         display: none;
       }
     }
-
-    html, body {
-      overflow-x: hidden;
-      background: white;
-    }
-
-    /* --- Estilos do Conteúdo e Pesquisa --- */
     .content-wrapper {
       width: 100%;
-      max-width: 1200px; /* Limita a largura do conteúdo principal */
+      max-width: 1200px;
     }
-
     .content-wrapper h1 {
       font-size: 28px;
       font-weight: 700;
-      color: rgb(100, 73, 158);
-      margin-top: 0; /* Remove margem superior */
-      margin-bottom: 24px; /* Espaço até a barra de pesquisa */
+      color: var(--roxo-principal);
+      margin: 0 0 24px;
     }
-
     .search-container {
       display: flex;
       align-items: center;
       width: 100%;
-      max-width: 500px; /* Largura máxima da barra */
-      border: 1px solid var(--sidebar-border); /* Borda cinza suave */
-      border-radius: 8px; /* Cantos arredondados */
+      max-width: 500px;
+      border: 1px solid var(--sidebar-border);
+      border-radius: 8px;
       padding: 10px 16px;
-      background-color: white; 
+      background-color: white;
       box-sizing: border-box;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 24px;
     }
-
-    /* Destaque roxo quando a barra está em foco */
     .search-container:focus-within {
       border-color: var(--roxo-principal);
-      box-shadow: 0 0 0 2px var(--sidebar-active); /* Efeito de "glow" roxo */
+      box-shadow: 0 0 0 2px var(--sidebar-active);
     }
-
     .search-container svg {
-      color: var(--roxo-principal); /* Ícone roxo */
+      color: var(--roxo-principal);
       margin-right: 12px;
       flex-shrink: 0;
     }
-
     .search-container input {
       width: 100%;
       border: none;
       outline: none;
-      background-color: transparent;
+      background: transparent;
       font-family: 'Inter', sans-serif;
       font-size: 16px;
       color: var(--texto);
     }
-
     .search-container input::placeholder {
-      color: #999; /* Cor do texto placeholder */
-      font-weight: 400;
+      color: #999;
+    }
+
+    /* Container dos cards */
+    #lista-objetos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    /* Novo botão: "É meu!" */
+    .btn-acho-meu {
+      background-color: var(--roxo-principal);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      width: 100%;
+      margin-top: 12px;
+      box-sizing: border-box;
+    }
+    .btn-acho-meu:hover {
+      background-color: var(--roxo-escuro);
+    }
+    .btn-acho-meu:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
 <body>
-
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
@@ -228,16 +207,14 @@
       <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
     </div>
   </header>
-
   <aside class="sidebar">
-    <a href="ConfigurarTelaDeMeuPerfil.html" class="sidebar-item active">
+    <a href="ConfigurarTelaDeObjetosPerdidos.html" class="sidebar-item active">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
       Objetos Perdidos
     </a>
-
     <a href="TelaDeRegistrarObjetos.html" class="sidebar-item">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -245,7 +222,6 @@
       </svg>
       Registrar Objeto
     </a>
-
     <a href="ConfigurarTelaDeMeuPerfil.html" class="sidebar-item">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 21v-2a4 4 0 00-5.656-3.656L12 17l-2.344-2.344A4 4 0 004 17v2"></path>
@@ -253,8 +229,7 @@
       </svg>
       Meu Perfil
     </a>
-
-    <a href="TelaInicial.html" class="sidebar-item sair" onclick="sair()">
+    <a href="index.html" class="sidebar-item sair" onclick="sair()">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
         <polyline points="16 17 21 12 16 7"></polyline>
@@ -263,38 +238,125 @@
       Sair
     </a>
   </aside>
-
   <main class="main-content">
-    
     <div class="content-wrapper">
       <h1>Objetos Perdidos</h1>
-
       <div class="search-container">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Buscar por item, local, data...">
+        <input type="text" id="busca" placeholder="Buscar por item, local, data..." oninput="filtrarObjetos()">
       </div>
-
+      <div id="lista-objetos">
+        <p id="carregando">Carregando objetos...</p>
       </div>
-    </main>
-
+    </div>
+  </main>
   <script>
     const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
-    // Se quiser forçar que a página só abra com usuário logado:
-    if (!localStorage.getItem('nomeUsuario')) {
-      // redireciona para a tela inicial/login se não houver nome salvo
-      // (remova as duas linhas abaixo se não quiser esse comportamento)
-      // window.location.href = 'TelaDeLogin.html';
-    }
     document.getElementById('nome-usuario').textContent = nomeUsuario;
+
+    function formatarData(dataISO) {
+      const data = new Date(dataISO);
+      const dia = String(data.getDate()).padStart(2, '0');
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const ano = data.getFullYear();
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    async function carregarObjetosAprovados() {
+      try {
+        const response = await fetch('http://localhost:3000/objetos-aprovados');
+        const objetos = await response.json();
+        const lista = document.getElementById('lista-objetos');
+        document.getElementById('carregando')?.remove();
+
+        if (objetos.length === 0) {
+          lista.innerHTML = '<p>Nenhum objeto encontrado.</p>';
+          return;
+        }
+
+        window.objetosOriginais = objetos;
+        renderizarObjetos(objetos);
+      } catch (error) {
+        console.error('Erro ao carregar objetos:', error);
+        document.getElementById('lista-objetos').innerHTML = '<p>Erro ao carregar objetos. Tente novamente mais tarde.</p>';
+      }
+    }
+
+    function renderizarObjetos(objetos) {
+      const lista = document.getElementById('lista-objetos');
+      lista.innerHTML = '';
+
+      objetos.forEach(obj => {
+        const card = document.createElement('div');
+        card.style = `
+          width: 280px;
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          padding: 16px;
+          background: white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        `;
+
+        const fotoHtml = obj.foto_url
+          ? `<img src="${obj.foto_url}" alt="Foto do Objeto" style="max-width: 80%; height: auto; border-radius: 4px; margin: 10px auto; display: block;">`
+          : `<div style="height: 150px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-radius: 4px; margin: 10px auto; color: #777; font-size: 0.85rem; max-width: 50%;">Sem foto</div>`;
+
+        card.innerHTML = `
+          <h3 style="color: var(--roxo-principal); margin-top: 0; margin-bottom: 10px;">${obj.nome}</h3>
+          <p><strong>Descrição:</strong> ${obj.descricao}</p>
+          <p><strong>Local:</strong> ${obj.local}</p>
+          <p><strong>Data:</strong> ${formatarData(obj.data)}</p>
+          ${fotoHtml}
+          <button onclick="achouObjeto(${obj.id})" class="btn-acho-meu">
+            É meu!
+          </button>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    async function achouObjeto(id) {
+      if (!confirm('Você confirma que este é o seu objeto?')) return;
+      
+      try {
+        const response = await fetch(`http://localhost:3000/objeto/${id}/reivindicar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const result = await response.json();
+        if (response.ok) {
+          alert('Ótimo! Entraremos em contato para devolver seu objeto.');
+          // Opcional: atualizar a página ou remover o card
+          // location.reload();
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro ao reivindicar objeto:', error);
+        alert('Erro de conexão com o servidor.');
+      }
+    }
+
+    function filtrarObjetos() {
+      const termo = document.getElementById('busca').value.toLowerCase();
+      const filtrados = window.objetosOriginais.filter(obj =>
+        obj.nome.toLowerCase().includes(termo) ||
+        obj.local.toLowerCase().includes(termo) ||
+        obj.descricao.toLowerCase().includes(termo) ||
+        formatarData(obj.data).includes(termo)
+      );
+      renderizarObjetos(filtrados);
+    }
 
     function sair() {
       localStorage.removeItem('nomeUsuario');
       window.location.href = 'TelaInicial.html';
     }
-  </script>
 
+    window.addEventListener('DOMContentLoaded', carregarObjetosAprovados);
+  </script>
 </body>
 </html>

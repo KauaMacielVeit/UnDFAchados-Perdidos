@@ -175,14 +175,13 @@
       text-decoration: underline;
     }
 
-    /* NOVO: Estilo para mensagens de erro/sucesso */
+    /* Estilo para mensagens de erro (sucesso NÃO será exibido) */
     #mensagem {
-        font-size: 14px;
-        text-align: center;
-        margin-bottom: 15px;
-        font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: bold;
     }
-    .sucesso { color: green; }
     .erro { color: red; }
   </style>
 </head>
@@ -190,7 +189,7 @@
 
   <header class="header">
     <div class="logo" onclick="window.location.href='TelaDeLogin.html'">
-      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
     </div>
     <div class="buttons">
       <button class="entrar" onclick="window.location.href='TelaDeLogin.html'">Entrar</button>
@@ -201,6 +200,7 @@
   <main class="login-container">
     <div class="login-box"> 
       <div class="login-form">
+        <!-- TEXTO RESTAURADO COM A MESMA ESTÉTICA DA IMAGEM -->
         <p class="aviso">Informe seu <strong>e-mail cadastrado</strong><br>para receber o link de recuperação de senha:</p>
         
         <div id="mensagem"></div>
@@ -227,36 +227,20 @@
             return;
         }
 
-        botao.disabled = true;
-        botao.textContent = 'Enviando...';
         mensagemDiv.textContent = '';
         mensagemDiv.className = '';
+        botao.disabled = true;
+        botao.textContent = 'Enviando...';
 
         try {
-            const response = await fetch('http://localhost:3000/solicitar-recuperacao', {
+            await fetch('http://localhost:3000/solicitar-recuperacao', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })
             });
 
-            const data = await response.json();
-
-            if (response.ok) {
-                mensagemDiv.textContent = data.message;
-                mensagemDiv.className = 'sucesso';
-                
-                setTimeout(() => {
-                    window.location.href = 'TelaDeEmailDeRecuperacaoDeSenhaEnviado.html';
-                }, 3000);
-
-            } else {
-                mensagemDiv.textContent = data.message || 'Ocorreu um erro.';
-                mensagemDiv.className = 'erro';
-                botao.disabled = false;
-                botao.textContent = 'Enviar link de recuperação';
-            }
+            // Redireciona imediatamente para a página de confirmação
+            window.location.href = 'TelaDeEmailDeRecuperacaoDeSenhaEnviado.html';
 
         } catch (error) {
             console.error('Erro ao solicitar recuperação:', error);
