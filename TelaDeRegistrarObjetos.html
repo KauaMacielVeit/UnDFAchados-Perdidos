@@ -19,8 +19,9 @@
       --sidebar-border: #e0e0e0;
     }
 
+    /* REMOVIDO: overflow-y: hidden → permitir rolagem */
     html {
-      overflow-y: hidden;
+      /* overflow-y: hidden; → REMOVIDO */
     }
 
     body {
@@ -81,6 +82,7 @@
       padding: 20px 0;
       box-sizing: border-box;
       z-index: 1001;
+      overflow-y: auto; /* Permite scroll na sidebar se necessário */
     }
 
     .sidebar-item {
@@ -257,12 +259,24 @@
       background-color: rgb(71, 50, 113);
     }
     
-    /* Adicionando estilo para o botão desabilitado */
     .submit-btn:disabled {
-      background-color: #9e9e9e; /* Cor cinza para desabilitado */
+      background-color: #9e9e9e;
       cursor: not-allowed;
     }
 
+    /* Mensagem de sucesso (verde) */
+    .mensagem-sucesso {
+      display: none;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
 
     @media (max-width: 800px) {
       .main-content {
@@ -282,8 +296,9 @@
       }
     }
 
+    /* REMOVIDO overflow-x: hidden redundante */
     html, body {
-      overflow-x: hidden;
+      /* overflow-x: hidden; → não necessário */
       background: white;
     }
   </style>
@@ -293,7 +308,7 @@
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
-        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbmRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
     </div>
     <div class="user-menu">
       <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
@@ -369,6 +384,9 @@
           <div id="file-name" class="file-display">Nenhum arquivo selecionado</div>
         </div>
         <button type="submit" class="submit-btn">Registrar</button>
+        <div id="mensagem-sucesso" class="mensagem-sucesso">
+          Registro realizado com sucesso! Aguardando aprovação pelo administrador.
+        </div>
       </form>
     </div>
   </main>
@@ -386,42 +404,43 @@
       e.preventDefault();
 
       const submitBtn = e.target.querySelector('.submit-btn');
+      const msgSucesso = document.getElementById('mensagem-sucesso');
 
-      // 1. Criar um objeto FormData
+      // Esconde a mensagem caso já esteja visível (para envios repetidos)
+      msgSucesso.style.display = 'none';
+
       const formData = new FormData();
-
-      // 2. Adicionar os campos de texto ao FormData
       formData.append('nome', document.getElementById('nome-objeto').value.trim());
       formData.append('descricao', document.getElementById('descricao').value.trim());
       formData.append('local', document.getElementById('local').value.trim());
       formData.append('data', document.getElementById('data').value.trim());
 
-      // 3. Adicionar o arquivo de imagem
       const fotoInput = document.getElementById('foto-objeto');
       if (fotoInput.files.length > 0) {
-        // 'foto-objeto' DEVE ser o mesmo nome usado no upload.single() do Multer no Server.js
         formData.append('foto-objeto', fotoInput.files[0]);
       }
 
-      // Desabilitar botão para evitar cliques duplos
       submitBtn.disabled = true;
       submitBtn.textContent = 'Enviando...';
 
       try {
         const response = await fetch('http://localhost:3000/registrar-objeto', {
           method: 'POST',
-          // 4. Enviar o FormData
-          //    !! IMPORTANTE: NÃO defina o 'Content-Type'. 
-          //    O navegador fará isso automaticamente (multipart/form-data)
           body: formData
         });
 
         const result = await response.json();
 
         if (response.ok) {
-          alert(result.message);
+          // Exibe a mensagem de sucesso
+          msgSucesso.style.display = 'block';
+
+          // Limpa o formulário
           document.getElementById('form-registrar-objeto').reset();
           document.getElementById('file-name').textContent = 'Nenhum arquivo selecionado';
+
+          // Rolar suavemente até a mensagem (para garantir que o usuário veja)
+          msgSucesso.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
           alert('Erro: ' + result.message);
         }
@@ -429,7 +448,6 @@
         console.error('Erro na requisição:', error);
         alert('Erro de conexão com o servidor.');
       } finally {
-        // Reabilitar o botão
         submitBtn.disabled = false;
         submitBtn.textContent = 'Registrar';
       }
@@ -437,9 +455,8 @@
 
     function sair() {
       localStorage.removeItem('nomeUsuario');
-      // Atualizado para redirecionar para TelaInicial.html, como no seu código original
       window.location.href = 'TelaInicial.html';
     }
   </script>
-  </body>
+</body>
 </html>

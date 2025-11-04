@@ -32,10 +32,21 @@
     .entrar_do_login:active { background-color: rgb(71, 50, 113); }
     .esqueceu-senha { display: block; text-align: center; margin-top: 15px; font-size: 14px; color: rgb(100, 73, 158); text-decoration: none; transition: color 0.2s ease; }
     .esqueceu-senha:hover { color: rgb(86, 62, 136); text-decoration: underline; }
+
+    /* Nova regra CSS para o quadrado de erro */
+    .mensagem-erro {
+      display: none;
+      background-color: #ffebee;
+      color: #d32f2f;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
-
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
@@ -45,75 +56,113 @@
       <button class="cadastrar">Cadastrar</button>
     </div>
   </header>
-
   <main class="login-container">
     <div class="login-box"> 
       <div class="login-form">
         <form id="login-form">
           <p class="aviso">Para acessar a <strong>plataforma</strong>,<br>digite os seus dados:</p>
-          
           <label class="E-mail" for="email-input">E-mail</label>
           <input id="email-input" class="email-search-bar" type="email" placeholder="seuemail@email.com" required>
-          
           <label class="Senha" for="senha-input">Senha</label>
           <input id="senha-input" class="senha-search-bar" type="password" placeholder="Sua senha" required>
-          
           <button class="entrar_do_login" type="submit">Entrar</button>
-          
+          <!-- Novo elemento para a mensagem de erro -->
+          <div id="erro-login" class="mensagem-erro"></div>
           <a href="TelaDeRecuperacaoDeSenha.html" class="esqueceu-senha">Esqueceu a senha?</a>
         </form>
       </div>
     </div>
   </main>
 
-<script>
-document.querySelector("#login-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+  <script>
+    document.querySelector("#login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-  const email = document.querySelector("#email-input").value;
-  const senha = document.querySelector("#senha-input").value;
-
-  try {
-    const resposta = await fetch("http://localhost:3000/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, senha }),
-    });
-
-    const dados = await resposta.json();
-
-    if (resposta.ok) {
-      localStorage.setItem('nomeUsuario', dados.nome);
-      localStorage.setItem('emailUsuario', dados.email);
-      localStorage.setItem('cpfUsuario', dados.cpf || '000.000.000-00');
-
-      if (dados.isAdmin) {
-        window.location.href = "ConfigurarTelaDoAdmAprovarObjetos.html";
-      } else {
-        window.location.href = "ConfigurarTelaDeObjetosPerdidos.html";
+      // Esconde qualquer mensagem de erro anterior
+      const erroDiv = document.getElementById('erro-login');
+      if (erroDiv) {
+        erroDiv.style.display = 'none';
+        erroDiv.textContent = '';
       }
-    } else {
-      alert(dados.message || "Erro ao fazer login. Verifique seus dados.");
-    }
-  } catch (error) {
-    console.error("Erro ao tentar fazer login:", error);
-    alert("Não foi possível conectar ao servidor. Tente novamente mais tarde.");
-  }
-});
-</script>
 
-<script>
-  // Redirecionamento do botão "Cadastrar" no header
-  document.querySelector('.cadastrar').addEventListener('click', () => {
-    window.location.href = 'TelaDeCadastro.html';
-  });
+      const email = document.querySelector("#email-input").value;
+      const senha = document.querySelector("#senha-input").value;
 
-  // Botão "Entrar" no header: já está na página de login, então não faz nada
-  // (pode ser omitido, mas mantido para clareza visual e funcional)
-  document.querySelector('.entrar').addEventListener('click', () => {
-    // Nenhuma ação necessária — já está em TelaDeLogin.html
-  });
-</script>
+      try {
+        const resposta = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, senha }),
+        });
 
+        const dados = await resposta.json();
+
+        if (resposta.ok) {
+          localStorage.setItem('nomeUsuario', dados.nome);
+          localStorage.setItem('emailUsuario', dados.email);
+          localStorage.setItem('cpfUsuario', dados.cpf || '000.000.000-00');
+          if (dados.isAdmin) {
+            window.location.href = "ConfigurarTelaDoAdmAprovarObjetos.html";
+          } else {
+            window.location.href = "ConfigurarTelaDeObjetosPerdidos.html";
+          }
+        } else {
+          // Trata o erro 404 (usuário não encontrado)
+          if (resposta.status === 404) {
+            if (erroDiv) {
+              erroDiv.textContent = 'Usuário não cadastrado!';
+              erroDiv.style.display = 'block';
+            } else {
+              alert('Usuário não cadastrado!');
+            }
+          } else if (resposta.status === 401) {
+            // Senha incorreta ou e-mail não verificado
+            if (dados.message && dados.message.includes('Senha incorreta')) {
+              if (erroDiv) {
+                erroDiv.textContent = 'Senha Incorreta';
+                erroDiv.style.display = 'block';
+              } else {
+                alert('Senha Incorreta');
+              }
+            } else if (dados.message && dados.message.includes('verifique seu e-mail')) {
+              if (erroDiv) {
+                erroDiv.textContent = 'E-mail não verificado. Verifique sua caixa de entrada.';
+                erroDiv.style.display = 'block';
+              } else {
+                alert('E-mail não verificado. Verifique sua caixa de entrada.');
+              }
+            }
+          } else {
+            // Outros erros
+            if (erroDiv) {
+              erroDiv.textContent = dados.message || "Erro ao fazer login. Verifique seus dados.";
+              erroDiv.style.display = 'block';
+            } else {
+              alert(dados.message || "Erro ao fazer login. Verifique seus dados.");
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Erro ao tentar fazer login:", error);
+        if (erroDiv) {
+          erroDiv.textContent = "Não foi possível conectar ao servidor. Tente novamente mais tarde.";
+          erroDiv.style.display = 'block';
+        } else {
+          alert("Não foi possível conectar ao servidor. Tente novamente mais tarde.");
+        }
+      }
+    });
+  </script>
+
+  <script>
+    // Redirecionamento do botão "Cadastrar" no header
+    document.querySelector('.cadastrar').addEventListener('click', () => {
+      window.location.href = 'TelaDeCadastro.html';
+    });
+    // Botão "Entrar" no header: já está na página de login, então não faz nada
+    document.querySelector('.entrar').addEventListener('click', () => {
+      // Nenhuma ação necessária — já está em TelaDeLogin.html
+    });
+  </script>
 </body>
 </html>

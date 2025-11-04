@@ -167,14 +167,59 @@
       color: #999;
     }
 
-    /* Container dos cards */
+    /* === LAYOUT DOS CARDS (COPIADO DO ADMIN) === */
     #lista-objetos {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      width: 100%;
     }
 
-    /* Novo botão: "É meu!" */
+    @media (max-width: 900px) {
+      #lista-objetos {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      #lista-objetos {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === ESTILO DOS CARDS (COPIADO DO ADMIN) === */
+    .card-objeto {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .card-objeto img {
+      max-width: 100%;
+      max-height: 220px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #f9f9f9;
+    }
+    .card-sem-foto {
+      height: 150px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    
+    /* Botão "É meu!" (Estilo próprio mantido) */
     .btn-acho-meu {
       background-color: var(--roxo-principal);
       color: white;
@@ -201,7 +246,7 @@
   <header class="header">
     <div class="logo">
       <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
-        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbkRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbmRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
     </div>
     <div class="user-menu">
       <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
@@ -269,15 +314,16 @@
       try {
         const response = await fetch('http://localhost:3000/objetos-aprovados');
         const objetos = await response.json();
-        const lista = document.getElementById('lista-objetos');
-        document.getElementById('carregando')?.remove();
+        
+        window.objetosOriginais = objetos; // Salva para filtro
+
+        const carregandoElement = document.getElementById('carregando');
+        if (carregandoElement) carregandoElement.remove();
 
         if (objetos.length === 0) {
-          lista.innerHTML = '<p>Nenhum objeto encontrado.</p>';
+          document.getElementById('lista-objetos').innerHTML = '<p>Nenhum objeto encontrado.</p>';
           return;
         }
-
-        window.objetosOriginais = objetos;
         renderizarObjetos(objetos);
       } catch (error) {
         console.error('Erro ao carregar objetos:', error);
@@ -288,31 +334,30 @@
     function renderizarObjetos(objetos) {
       const lista = document.getElementById('lista-objetos');
       lista.innerHTML = '';
+      
+      if (objetos.length === 0) {
+          lista.innerHTML = '<p>Nenhum objeto corresponde à sua busca.</p>';
+          return;
+      }
 
       objetos.forEach(obj => {
         const card = document.createElement('div');
-        card.style = `
-          width: 280px;
-          border: 1px solid #ddd;
-          border-radius: 8px;
-          padding: 16px;
-          background: white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        `;
+        // *** ALTERAÇÃO AQUI: Usando classe em vez de estilo inline ***
+        card.className = 'card-objeto'; 
 
+        // *** ALTERAÇÃO AQUI: Usando classe para foto ***
         const fotoHtml = obj.foto_url
-          ? `<img src="${obj.foto_url}" alt="Foto do Objeto" style="max-width: 80%; height: auto; border-radius: 4px; margin: 10px auto; display: block;">`
-          : `<div style="height: 150px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-radius: 4px; margin: 10px auto; color: #777; font-size: 0.85rem; max-width: 50%;">Sem foto</div>`;
+          ? `<img src="${obj.foto_url}" alt="Foto do Objeto">`
+          : `<div class="card-sem-foto">Sem foto</div>`;
 
+        // *** ALTERAÇÃO AQUI: Estrutura do card padronizada ***
         card.innerHTML = `
-          <h3 style="color: var(--roxo-principal); margin-top: 0; margin-bottom: 10px;">${obj.nome}</h3>
+          <h3 style="color: var(--roxo-principal); margin-top: 0;">${obj.nome}</h3>
           <p><strong>Descrição:</strong> ${obj.descricao}</p>
           <p><strong>Local:</strong> ${obj.local}</p>
           <p><strong>Data:</strong> ${formatarData(obj.data)}</p>
           ${fotoHtml}
-          <button onclick="achouObjeto(${obj.id})" class="btn-acho-meu">
-            É meu!
-          </button>
+          <button onclick="achouObjeto(${obj.id})" class="btn-acho-meu"> É meu! </button>
         `;
         lista.appendChild(card);
       });
@@ -320,7 +365,6 @@
 
     async function achouObjeto(id) {
       if (!confirm('Você confirma que este é o seu objeto?')) return;
-      
       try {
         const response = await fetch(`http://localhost:3000/objeto/${id}/reivindicar`, {
           method: 'POST',
