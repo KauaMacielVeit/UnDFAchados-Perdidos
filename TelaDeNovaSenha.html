@@ -83,7 +83,7 @@
       margin-bottom: 25px;
       text-align: center;
       font-size: 18px;
-      margin-top: -10px; /* Reduz o espaço acima do texto */
+      margin-top: -10px;
     }
     .label {
       color: rgb(92, 92, 92);
@@ -115,15 +115,32 @@
     }
     .redefinir-btn:hover { background: rgb(86, 62, 136); }
     .redefinir-btn:active { background-color: rgb(71, 50, 113); }
-    
+
+    /* ✅ Nova estilização para mensagens — igual à imagem */
     #mensagem {
-        font-size: 14px;
-        text-align: center;
-        margin-bottom: 15px;
-        font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: bold;
+      padding: 12px;
+      border-radius: 6px;
+      display: none;
+      border: 1px solid transparent;
     }
-    .sucesso { color: green; }
-    .erro { color: red; }
+
+    .mensagem-sucesso {
+      background-color: #d4edda; /* Verde claro suave */
+      color: #155724; /* Verde escuro — como o texto na caixa vermelha */
+      border: 1px solid #c3e6cb; /* Borda sutil */
+      display: block;
+    }
+
+    .mensagem-erro {
+      background-color: #f8d7da; /* Vermelho claro — como na imagem */
+      color: #721c24; /* Vermelho escuro */
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -157,7 +174,6 @@
   </main>
 
   <script>
-    // 1. Pegar o token da URL
     const urlParams = new URLSearchParams(window.location.search);
     const token = urlParams.get('token');
 
@@ -167,28 +183,27 @@
         const mensagemDiv = document.getElementById('mensagem');
         const botao = document.getElementById('btn-redefinir');
 
-        // 2. Validar senhas
         if (!novaSenha || !confirmarSenha) {
             mensagemDiv.textContent = 'Preencha os dois campos de senha.';
-            mensagemDiv.className = 'erro';
+            mensagemDiv.className = 'mensagem-erro';
             return;
         }
 
         if (novaSenha !== confirmarSenha) {
             mensagemDiv.textContent = 'As senhas não coincidem.';
-            mensagemDiv.className = 'erro';
+            mensagemDiv.className = 'mensagem-erro';
             return;
         }
 
         if (novaSenha.length < 6) {
-             mensagemDiv.textContent = 'A senha deve ter no mínimo 6 caracteres.';
-            mensagemDiv.className = 'erro';
+            mensagemDiv.textContent = 'A senha deve ter no mínimo 6 caracteres.';
+            mensagemDiv.className = 'mensagem-erro';
             return;
         }
 
         if (!token) {
             mensagemDiv.textContent = 'Token de redefinição ausente. Solicite um novo link.';
-            mensagemDiv.className = 'erro';
+            mensagemDiv.className = 'mensagem-erro';
             return;
         }
 
@@ -198,7 +213,6 @@
         mensagemDiv.className = '';
 
         try {
-            // 3. Enviar para o servidor
             const response = await fetch('http://localhost:3000/redefinir-senha', {
                 method: 'POST',
                 headers: {
@@ -210,18 +224,16 @@
             const data = await response.json();
 
             if (response.ok) {
-                mensagemDiv.textContent = data.message;
-                mensagemDiv.className = 'sucesso';
+                mensagemDiv.textContent = 'Senha redefinida com sucesso!';
+                mensagemDiv.className = 'mensagem-sucesso';
                 
-                // Redireciona para o login após 3 segundos
                 setTimeout(() => {
                     window.location.href = 'TelaDeLogin.html';
-                }, 3000);
+                }, 5000);
 
             } else {
-                // Erro (ex: token expirado, inválido)
                 mensagemDiv.textContent = data.message || 'Ocorreu um erro.';
-                mensagemDiv.className = 'erro';
+                mensagemDiv.className = 'mensagem-erro';
                 botao.disabled = false;
                 botao.textContent = 'Redefinir Senha';
             }
@@ -229,7 +241,7 @@
         } catch (error) {
             console.error('Erro ao redefinir senha:', error);
             mensagemDiv.textContent = 'Erro de conexão. Tente novamente.';
-            mensagemDiv.className = 'erro';
+            mensagemDiv.className = 'mensagem-erro';
             botao.disabled = false;
             botao.textContent = 'Redefinir Senha';
         }
