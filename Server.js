@@ -43,7 +43,6 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + path.extname(file.originalname));
   }
 });
-
 const upload = multer({ storage: storage });
 
 // =================== ROTA DE CADASTRO ===================
@@ -193,7 +192,7 @@ app.post('/solicitar-recuperacao', (req, res) => {
                 Redefinir minha senha
               </a>
             </div>
-            <p>Este link é válido por <strong>1 hora</strong>. Se você não solicitou esta alteração, por favor, ignore este e-mail.</p>
+            <p>Se você não solicitou esta alteração, por favor, ignore este e-mail.</p>
             <p>Atenciosamente,<br>
             <strong>Equipe UnDF Achados & Perdidos</strong></p>
           `
@@ -326,6 +325,36 @@ app.put('/objeto/:id', (req, res) => {
         return res.status(404).send({ message: 'Objeto não encontrado.' });
       }
       res.status(200).send({ message: `Objeto ${status} com sucesso!` });
+    }
+  );
+});
+
+// ✅ NOVA ROTA: REIVINDICAR OBJETO (usuário comum)
+app.post('/objeto/:id/reivindicar', (req, res) => {
+  const { id } = req.params;
+
+  if (!id || isNaN(id)) {
+    return res.status(400).send({ message: 'ID do objeto inválido.' });
+  }
+
+  // Atualiza o status para "reivindicado"
+  db.query(
+    'UPDATE objetos SET status = "reivindicado", atualizado_em = NOW() WHERE id = ? AND status = "aprovado"',
+    [id],
+    (err, result) => {
+      if (err) {
+        console.error('Erro ao reivindicar objeto:', err);
+        return res.status(500).send({ message: 'Erro interno ao processar reivindicação.' });
+      }
+
+      if (result.affectedRows === 0) {
+        return res.status(404).send({ message: 'Objeto não encontrado ou já foi reivindicado.' });
+      }
+
+      // ✅ Resposta de sucesso (sem necessidade de corpo complexo)
+      return res.status(200).send({
+        message: 'Reivindicação enviada com sucesso! O administrador será notificado.'
+      });
     }
   );
 });

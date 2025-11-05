@@ -166,28 +166,24 @@
     .search-container input::placeholder {
       color: #999;
     }
-
-    /* === LAYOUT DOS CARDS (COPIADO DO ADMIN) === */
+    /* === LAYOUT DOS CARDS === */
     #lista-objetos {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 30px;
       width: 100%;
     }
-
     @media (max-width: 900px) {
       #lista-objetos {
         grid-template-columns: repeat(2, 1fr);
       }
     }
-
     @media (max-width: 600px) {
       #lista-objetos {
         grid-template-columns: 1fr;
       }
     }
-
-    /* === ESTILO DOS CARDS (COPIADO DO ADMIN) === */
+    /* === ESTILO DOS CARDS === */
     .card-objeto {
       border: 1px solid #ddd;
       border-radius: 8px;
@@ -218,8 +214,7 @@
       border-radius: 4px;
       margin-bottom: 10px;
     }
-    
-    /* Botão "É meu!" (Estilo próprio mantido) */
+    /* Botão 'É meu!' */
     .btn-acho-meu {
       background-color: var(--roxo-principal);
       color: white;
@@ -239,6 +234,106 @@
     }
     .btn-acho-meu:active {
       transform: scale(0.98);
+    }
+    /* === MODAL PERSONALIZADO === */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      max-width: 400px;
+      text-align: center;
+    }
+    .modal h3 {
+      color: var(--roxo-principal);
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    .modal p {
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .modal-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background-color 0.2s ease;
+    }
+    .modal-btn-sim {
+      background-color: #5cb85c;
+      color: white;
+    }
+    .modal-btn-sim:hover {
+      background-color: #4cae4c;
+    }
+    .modal-btn-cancelar {
+      background-color: #d9534f;
+      color: white;
+    }
+    .modal-btn-cancelar:hover {
+      background-color: #c9302c;
+    }
+
+    /* === MODAL DE SUCESSO PARA REIVINDICAÇÃO === */
+    .modal-success {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      max-width: 400px;
+      text-align: center;
+    }
+    .modal-success h3 {
+      color: var(--roxo-principal);
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    .modal-success p {
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .modal-btn-ok {
+      background-color: #5cb85c;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background-color 0.2s ease;
+    }
+    .modal-btn-ok:hover {
+      background-color: #4cae4c;
     }
   </style>
 </head>
@@ -298,9 +393,32 @@
       </div>
     </div>
   </main>
+
+  <!-- Modal de Confirmação Personalizado -->
+  <div class="modal-overlay" id="confirmClaimModal">
+    <div class="modal">
+      <h3>Confirmar Reivindicação</h3>
+      <p>Você tem certeza que esse objeto lhe pertence?</p>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-sim" id="claimSim">Sim</button>
+        <button class="modal-btn modal-btn-cancelar" id="claimCancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Modal de Sucesso para Reivindicação -->
+  <div class="modal-overlay" id="successClaimModal">
+    <div class="modal-success">
+      <h3>Sucesso!</h3>
+      <p>Você enviou uma notificação ao administrador(a) da página!</p>
+      <button class="modal-btn-ok" id="successClaimOk">OK</button>
+    </div>
+  </div>
+
   <script>
     const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
     document.getElementById('nome-usuario').textContent = nomeUsuario;
+    let objetoParaReivindicar = null;
 
     function formatarData(dataISO) {
       const data = new Date(dataISO);
@@ -314,12 +432,9 @@
       try {
         const response = await fetch('http://localhost:3000/objetos-aprovados');
         const objetos = await response.json();
-        
-        window.objetosOriginais = objetos; // Salva para filtro
-
+        window.objetosOriginais = objetos;
         const carregandoElement = document.getElementById('carregando');
         if (carregandoElement) carregandoElement.remove();
-
         if (objetos.length === 0) {
           document.getElementById('lista-objetos').innerHTML = '<p>Nenhum objeto encontrado.</p>';
           return;
@@ -334,55 +449,71 @@
     function renderizarObjetos(objetos) {
       const lista = document.getElementById('lista-objetos');
       lista.innerHTML = '';
-      
       if (objetos.length === 0) {
-          lista.innerHTML = '<p>Nenhum objeto corresponde à sua busca.</p>';
-          return;
+        lista.innerHTML = '<p>Nenhum objeto corresponde à sua busca.</p>';
+        return;
       }
-
       objetos.forEach(obj => {
         const card = document.createElement('div');
-        // *** ALTERAÇÃO AQUI: Usando classe em vez de estilo inline ***
-        card.className = 'card-objeto'; 
-
-        // *** ALTERAÇÃO AQUI: Usando classe para foto ***
+        card.className = 'card-objeto';
         const fotoHtml = obj.foto_url
           ? `<img src="${obj.foto_url}" alt="Foto do Objeto">`
           : `<div class="card-sem-foto">Sem foto</div>`;
-
-        // *** ALTERAÇÃO AQUI: Estrutura do card padronizada ***
         card.innerHTML = `
           <h3 style="color: var(--roxo-principal); margin-top: 0;">${obj.nome}</h3>
           <p><strong>Descrição:</strong> ${obj.descricao}</p>
           <p><strong>Local:</strong> ${obj.local}</p>
           <p><strong>Data:</strong> ${formatarData(obj.data)}</p>
           ${fotoHtml}
-          <button onclick="achouObjeto(${obj.id})" class="btn-acho-meu"> É meu! </button>
+          <button onclick="achouObjeto(${obj.id})" class="btn-acho-meu">É meu!</button>
         `;
         lista.appendChild(card);
       });
     }
 
     async function achouObjeto(id) {
-      if (!confirm('Você confirma que este é o seu objeto?')) return;
+      objetoParaReivindicar = id;
+      document.getElementById('confirmClaimModal').classList.add('show');
+    }
+
+    // ✅ Listener do botão "Sim" — com modal de sucesso estilizado
+    document.getElementById('claimSim').addEventListener('click', async () => {
+      if (!objetoParaReivindicar) {
+        document.getElementById('confirmClaimModal').classList.remove('show');
+        return;
+      }
       try {
-        const response = await fetch(`http://localhost:3000/objeto/${id}/reivindicar`, {
+        const response = await fetch(`http://localhost:3000/objeto/${objetoParaReivindicar}/reivindicar`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' }
         });
         const result = await response.json();
+
+        document.getElementById('confirmClaimModal').classList.remove('show');
+
         if (response.ok) {
-          alert('Ótimo! Entraremos em contato para devolver seu objeto.');
-          // Opcional: atualizar a página ou remover o card
-          // location.reload();
+          document.getElementById('successClaimModal').classList.add('show');
         } else {
-          alert('Erro: ' + result.message);
+          alert('Erro: ' + (result.message || 'Falha ao enviar reivindicação.'));
         }
       } catch (error) {
         console.error('Erro ao reivindicar objeto:', error);
         alert('Erro de conexão com o servidor.');
+        document.getElementById('confirmClaimModal').classList.remove('show');
+      } finally {
+        objetoParaReivindicar = null;
       }
-    }
+    });
+
+    document.getElementById('claimCancelar').addEventListener('click', () => {
+      document.getElementById('confirmClaimModal').classList.remove('show');
+      objetoParaReivindicar = null;
+    });
+
+    // ✅ Fechar modal de sucesso
+    document.getElementById('successClaimOk').addEventListener('click', () => {
+      document.getElementById('successClaimModal').classList.remove('show');
+    });
 
     function filtrarObjetos() {
       const termo = document.getElementById('busca').value.toLowerCase();
