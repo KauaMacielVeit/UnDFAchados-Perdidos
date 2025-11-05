@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>UnDF Achados & Perdidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --roxo-principal: #64499e;
+      --roxo-escuro: #563e88;
+      --cinza-claro: #f9f9f9;
+      --texto: #1e1e1e;
+      --sidebar-bg: #ffffff;
+      --sidebar-active: #f0f0ff;
+      --sidebar-border: #e0e0e0;
+    }
+    html, body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      box-sizing: border-box;
+      color: var(--texto);
+      overflow-x: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      height: 90px;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+    .logo {
+      width: 250px;
+      cursor: pointer;
+    }
+    .logo img {
+      width: 100%;
+      display: block;
+    }
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      color: #282828;
+      font-weight: 500;
+      padding-right: 60px;
+    }
+    .user-menu strong {
+      color: var(--roxo-principal);
+    }
+    .sidebar {
+      width: 240px;
+      background-color: var(--sidebar-bg);
+      position: fixed;
+      top: 90px;
+      left: 0;
+      bottom: 0;
+      padding: 20px 0;
+      box-sizing: border-box;
+      z-index: 1001;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      margin: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      font-weight: 500;
+      color: #444;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .sidebar-item:hover {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+    }
+    .sidebar-item.active {
+      background-color: var(--sidebar-active);
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+    .sidebar-item svg {
+      margin-right: 10px;
+      color: var(--roxo-principal);
+      stroke: var(--roxo-principal);
+      transition: color 0.2s ease, stroke 0.2s ease;
+    }
+    .sidebar-item:hover svg,
+    .sidebar-item.active svg {
+      color: var(--roxo-principal);
+      stroke: var(--roxo-principal);
+    }
+    .sidebar-item.sair {
+      color: var(--roxo-principal);
+      font-weight: 600;
+    }
+    .main-content {
+      margin-left: 240px;
+      width: calc(100% - 240px);
+      padding: 110px 40px 40px 40px;
+      background: white;
+      box-sizing: border-box;
+    }
+    @media (max-width: 800px) {
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 110px 20px 30px 20px;
+      }
+      .sidebar {
+        display: none;
+      }
+    }
+    #lista-objetos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      width: 100%;
+    }
+    @media (max-width: 900px) {
+      #lista-objetos {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      #lista-objetos {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card-objeto {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .card-objeto img {
+      max-width: 100%;
+      max-height: 220px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #f9f9f9;
+    }
+    .card-sem-foto {
+      height: 150px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .btn-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+    }
+    .btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .btn-aprovar {
+      background-color: #5cb85c;
+    }
+    .btn-aprovar:hover {
+      background-color: #4cae4c;
+    }
+    .btn-rejeitar {
+      background-color: #d9534f;
+    }
+    .btn-rejeitar:hover {
+      background-color: #c9302c;
+    }
+    /* === Pop-up de Confirmação === */
+    .custom-confirm-overlay,
+    .custom-success-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .custom-confirm-dialog,
+    .custom-success-dialog {
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+    }
+    .custom-confirm-dialog p,
+    .custom-success-dialog p {
+      margin: 0 0 24px;
+      font-size: 16px;
+      color: #333;
+    }
+    .custom-confirm-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .custom-confirm-btn,
+    .custom-success-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .custom-confirm-sim,
+    .custom-success-btn {
+      background-color: #5cb85c;
+      color: white;
+    }
+    .custom-confirm-sim:hover,
+    .custom-success-btn:hover {
+      background-color: #4cae4c;
+    }
+    .custom-confirm-cancelar {
+      background-color: #d9534f;
+      color: white;
+    }
+    .custom-confirm-cancelar:hover {
+      background-color: #c9302c;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="Logo UnDF Achados & Perdidos"
+           onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTAiIGhlaWdodD0iODUiIHZpZXdCb3g9IjAgMCAyNTAgODUiPjx0ZXh0IHg9IjEwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNkE0QzkzIj5VbmRGIEFjaGFkb3MgJiBQZXJkaWRvczwvdGV4dD48L3N2Zz4=';">
+    </div>
+    <div class="user-menu">
+      <span>Olá, <strong id="nome-usuario">[Nome]</strong>!</span>
+    </div>
+  </header>
+  <aside class="sidebar">
+    <a href="ConfigurarTelaDoAdmAprovarObjetos.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"></path>
+      </svg>
+      Aprovar Objetos
+    </a>
+    <a href="ConfigurarTelaDeSolicitacoesPendentes.html" class="sidebar-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <path d="M12 12h.01"></path>
+        <path d="M12 16h.01"></path>
+        <circle cx="12" cy="8" r="2"></circle>
+      </svg>
+      Solicitações<br>Pendentes
+    </a>
+    <a href="ConfigurarTeladeApagarObjetos.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+      </svg>
+      Apagar Objetos
+    </a>
+    <a href="ConfigurarTelaDeMeuPerfilDoAdm.html" class="sidebar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 00-5.656-3.656L12 17l-2.344-2.344A4 4 0 004 17v2"></path>
+        <circle cx="12" cy="9" r="4"></circle>
+      </svg>
+      Meu Perfil
+    </a>
+    <a href="index.html" class="sidebar-item sair" onclick="sair()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      Sair
+    </a>
+  </aside>
+  <main class="main-content">
+    <h2 style="color: var(--roxo-principal); margin-top: 14px; margin-bottom: 20px; white-space: nowrap;">Analisar Situações Pendentes</h2>
+    <div id="lista-objetos">
+      <p id="carregando">Carregando objetos pendentes...</p>
+    </div>
+  </main>
+  <script>
+    const email = localStorage.getItem('emailUsuario');
+    const isAdmin = email === 'admundfachadosperdidos@gmail.com';
+    if (!isAdmin) {
+      alert('Acesso negado. Apenas administradores podem acessar esta página.');
+      window.location.href = 'ConfigurarTelaDeObjetosPerdidos.html';
+    }
+    const nomeUsuario = localStorage.getItem('nomeUsuario') || '[Nome]';
+    document.getElementById('nome-usuario').textContent = nomeUsuario;
+
+    function formatarData(dataISO) {
+      const data = new Date(dataISO);
+      const dia = String(data.getDate()).padStart(2, '0');
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const ano = data.getFullYear();
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    // === Pop-up de Confirmação ===
+    async function criarPopUpConfirmacao(mensagem) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement('div');
+        overlay.className = 'custom-confirm-overlay';
+        const dialog = document.createElement('div');
+        dialog.className = 'custom-confirm-dialog';
+        const p = document.createElement('p');
+        p.textContent = mensagem;
+        const btnContainer = document.createElement('div');
+        btnContainer.className = 'custom-confirm-buttons';
+        const btnSim = document.createElement('button');
+        btnSim.className = 'custom-confirm-btn custom-confirm-sim';
+        btnSim.textContent = 'Sim';
+        const btnCancelar = document.createElement('button');
+        btnCancelar.className = 'custom-confirm-btn custom-confirm-cancelar';
+        btnCancelar.textContent = 'Cancelar';
+
+        btnSim.addEventListener('click', () => {
+          document.body.removeChild(overlay);
+          resolve(true);
+        });
+        btnCancelar.addEventListener('click', () => {
+          document.body.removeChild(overlay);
+          resolve(false);
+        });
+
+        btnContainer.appendChild(btnSim);
+        btnContainer.appendChild(btnCancelar);
+        dialog.appendChild(p);
+        dialog.appendChild(btnContainer);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        const handleEsc = (e) => {
+          if (e.key === 'Escape') {
+            document.body.removeChild(overlay);
+            resolve(false);
+            document.removeEventListener('keydown', handleEsc);
+          }
+        };
+        document.addEventListener('keydown', handleEsc);
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            document.body.removeChild(overlay);
+            resolve(false);
+            document.removeEventListener('keydown', handleEsc);
+          }
+        });
+      });
+    }
+
+    // === Pop-up de Sucesso (sem fechamento automático) ===
+    function mostrarPopUpSucesso(mensagem) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement('div');
+        overlay.className = 'custom-success-overlay';
+        const dialog = document.createElement('div');
+        dialog.className = 'custom-success-dialog';
+        const p = document.createElement('p');
+        p.textContent = mensagem;
+        const btnOk = document.createElement('button');
+        btnOk.className = 'custom-success-btn';
+        btnOk.textContent = 'OK';
+
+        btnOk.addEventListener('click', () => {
+          document.body.removeChild(overlay);
+          resolve();
+        });
+
+        dialog.appendChild(p);
+        dialog.appendChild(btnOk);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        const handleEsc = (e) => {
+          if (e.key === 'Escape') {
+            document.body.removeChild(overlay);
+            resolve();
+            document.removeEventListener('keydown', handleEsc);
+          }
+        };
+        document.addEventListener('keydown', handleEsc);
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            document.body.removeChild(overlay);
+            resolve();
+            document.removeEventListener('keydown', handleEsc);
+          }
+        });
+      });
+    }
+
+    async function aprovarObjeto(id) {
+      const confirmado = await criarPopUpConfirmacao(
+        'Tem certeza de que quer aprovar a exibição desse objeto para o usuário?'
+      );
+      if (!confirmado) return;
+
+      try {
+        const response = await fetch(`http://localhost:3000/objeto/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'aprovado' })
+        });
+        if (response.ok) {
+          await mostrarPopUpSucesso("Este objeto está sendo exibido na tela do usuário!");
+          location.reload();
+        } else {
+          const result = await response.json();
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro ao aprovar:', error);
+        alert('Erro de conexão com o servidor.');
+      }
+    }
+
+    async function rejeitarObjeto(id, botao) {
+      if (!confirm('Tem certeza que deseja rejeitar este objeto?')) return;
+      try {
+        const response = await fetch(`http://localhost:3000/objeto/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'rejeitado' })
+        });
+        const result = await response.json();
+        if (response.ok) {
+          alert(result.message);
+          botao.closest('.card-objeto')?.remove();
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Erro ao rejeitar:', error);
+        alert('Erro de conexão com o servidor.');
+      }
+    }
+
+    async function carregarObjetosPendentes() {
+      try {
+        const response = await fetch('http://localhost:3000/objetos-pendentes');
+        const objetos = await response.json();
+        const listaElement = document.getElementById('lista-objetos');
+        const carregandoElement = document.getElementById('carregando');
+        if (carregandoElement) carregandoElement.remove();
+        if (objetos.length === 0) {
+          listaElement.innerHTML = '<p>Nenhum objeto pendente de aprovação.</p>';
+          return;
+        }
+        objetos.forEach(obj => {
+          const card = document.createElement('div');
+          card.className = 'card-objeto';
+          const fotoHtml = obj.foto_url
+            ? `<img src="${obj.foto_url}" alt="Foto do Objeto">`
+            : `<div class="card-sem-foto">Sem foto</div>`;
+          card.innerHTML = `
+            <h3 style="color: var(--roxo-principal); margin-top: 0;">${obj.nome}</h3>
+            <p><strong>Descrição:</strong> ${obj.descricao}</p>
+            <p><strong>Local:</strong> ${obj.local}</p>
+            <p><strong>Data:</strong> ${formatarData(obj.data)}</p>
+            ${fotoHtml}
+            <div class="btn-container">
+              <button onclick="aprovarObjeto(${obj.id})" class="btn btn-aprovar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                Aprovar
+              </button>
+              <button onclick="rejeitarObjeto(${obj.id}, this)" class="btn btn-rejeitar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                Rejeitar
+              </button>
+            </div>
+          `;
+          listaElement.appendChild(card);
+        });
+      } catch (error) {
+        console.error('Erro ao carregar objetos:', error);
+        document.getElementById('lista-objetos').innerHTML = '<p>Erro ao carregar objetos. Tente novamente mais tarde.</p>';
+      }
+    }
+
+    function sair() {
+      localStorage.removeItem('nomeUsuario');
+      localStorage.removeItem('emailUsuario');
+      window.location.href = 'TelaInicial.html';
+    }
+
+    window.addEventListener('DOMContentLoaded', carregarObjetosPendentes);
+  </script>
+</body>
+</html>
