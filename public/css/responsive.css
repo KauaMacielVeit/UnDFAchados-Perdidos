@@ -1,0 +1,177 @@
+/* ===========================
+   RESPONSIVIDADE
+   =========================== */
+
+/* Tablet e abaixo */
+@media (max-width: 1024px) {
+  :root {
+    --header-height: 80px;
+    --sidebar-width: 200px;
+  }
+  
+  .header {
+    padding: var(--espacamento-md) var(--espacamento-lg);
+  }
+  
+  .logo {
+    width: 200px;
+  }
+  
+  .user-menu {
+    font-size: var(--fonte-md);
+    padding-right: var(--espacamento-lg);
+  }
+}
+
+/* Mobile landscape e abaixo */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 70px;
+    --espacamento-xl: 20px;
+  }
+  
+  body {
+    font-size: 14px;
+  }
+  
+  .header {
+    padding: var(--espacamento-sm) var(--espacamento-md);
+  }
+  
+  .logo {
+    width: 180px;
+  }
+  
+  .buttons {
+    gap: var(--espacamento-sm);
+  }
+  
+  .btn {
+    padding: 10px 20px;
+    font-size: var(--fonte-sm);
+  }
+  
+  .user-menu {
+    font-size: var(--fonte-sm);
+    padding-right: 0;
+    gap: 5px;
+  }
+  
+  .user-menu span {
+    display: none;
+  }
+  
+  .sidebar {
+    width: 100%;
+    top: var(--header-height);
+    bottom: auto;
+    max-height: calc(100vh - var(--header-height));
+    transform: translateX(-100%);
+    transition: transform var(--transicao-normal);
+  }
+  
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .card {
+    padding: var(--espacamento-lg);
+  }
+  
+  .container {
+    padding: 0 var(--espacamento-md);
+  }
+  
+  h1 { font-size: var(--fonte-2xl); }
+  h2 { font-size: var(--fonte-xl); }
+  h3 { font-size: var(--fonte-lg); }
+}
+
+/* Mobile portrait */
+@media (max-width: 480px) {
+  :root {
+    --header-height: 60px;
+  }
+  
+  .header {
+    padding: var(--espacamento-xs) var(--espacamento-sm);
+  }
+  
+  .logo {
+    width: 150px;
+  }
+  
+  .btn {
+    padding: 8px 16px;
+    font-size: var(--fonte-xs);
+  }
+  
+  .form-input {
+    padding: 10px 12px;
+    font-size: var(--fonte-sm);
+  }
+  
+  .card {
+    padding: var(--espacamento-md);
+  }
+  
+  .modal {
+    margin: var(--espacamento-sm);
+  }
+  
+  .modal-body {
+    padding: var(--espacamento-lg);
+  }
+  
+  h1 { font-size: var(--fonte-xl); }
+  h2 { font-size: var(--fonte-lg); }
+  h3 { font-size: var(--fonte-md); }
+}
+
+/* Landscape mode para mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    height: 50px;
+  }
+  
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* Print styles */
+@media print {
+  .header,
+  .sidebar,
+  .btn,
+  .buttons {
+    display: none !important;
+  }
+  
+  body {
+    background-color: white;
+  }
+  
+  .card {
+    box-shadow: none;
+    border: 1px solid var(--borda-clara);
+  }
+}
+
+/* Preferências de acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support (preparado para futuro) */
+@media (prefers-color-scheme: dark) {
+  /* Será implementado conforme necessidade */
+}

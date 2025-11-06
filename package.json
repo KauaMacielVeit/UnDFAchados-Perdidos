@@ -1,14 +1,21 @@
 {
   "name": "undf-achados-e-perdidos",
   "version": "1.0.0",
-  "description": "",
+  "description": "Sistema de gerenciamento de objetos perdidos e encontrados da UnDF",
   "main": "Server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node Server.js",
+    "dev": "nodemon Server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "achados-e-perdidos",
+    "lost-and-found",
+    "undf",
+    "universidade",
+    "objetos-perdidos"
+  ],
+  "author": "Equipe UnDF Achados & Perdidos",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -16,6 +23,7 @@
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",
     "crypto": "^1.0.1",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "multer": "^2.0.2",
     "mysql2": "^3.15.3",

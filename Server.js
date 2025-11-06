@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
@@ -7,43 +8,85 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
-app.use(express.static('.'));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Middleware
 app.use(cors());
 app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.static('public'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'root',
-  database: 'undf_achados',
-  port: 3306
+// Servir arquivos HTML da raiz (temporário para compatibilidade)
+app.use(express.static('.'));
+
+// Logging middleware
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
 });
 
+// Configurações do banco de dados
+const dbConfig = {
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || 'root',
+  database: process.env.DB_NAME || 'undf_achados',
+  port: process.env.DB_PORT || 3306,
+};
+
+const db = mysql.createConnection(dbConfig);
+
 db.connect(err => {
-  if (err) throw err;
+  if (err) {
+    console.error('❌ Erro ao conectar ao MySQL:', err);
+    process.exit(1);
+  }
   console.log('✅ Conectado ao MySQL');
 });
 
+// Configuração do email
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  service: process.env.EMAIL_SERVICE || "gmail",
   auth: {
-    user: "undfachadosperdidos@gmail.com",
-    pass: "wfeztugunionedhx"
+    user: process.env.EMAIL_USER || "undfachadosperdidos@gmail.com",
+    pass: process.env.EMAIL_PASSWORD || "wfeztugunionedhx"
   }
 });
 
+// Configuração de upload de arquivos
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/');
+    cb(null, uploadsDir);
   },
   filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname));
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
   }
 });
-const upload = multer({ storage: storage });
+
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Apenas imagens são permitidas (jpeg, jpg, png, gif, webp)'));
+    }
+  }
+});
 
 // =================== ROTA DE CADASTRO ===================
 app.post('/cadastro', async (req, res) => {
@@ -55,7 +98,8 @@ app.post('/cadastro', async (req, res) => {
   if (!cpfRegex.test(cpf)) {
     return res.status(400).send({ message: 'CPF inválido. Use o formato 000.000.000-00.' });
   }
-  const senhaCriptografada = await bcrypt.hash(senha, 10);
+  const saltRounds = parseInt(process.env.BCRYPT_ROUNDS) || 10;
+  const senhaCriptografada = await bcrypt.hash(senha, saltRounds);
   const token = crypto.randomBytes(32).toString('hex');
   db.query(
     'INSERT INTO usuarios (nome, email, senha, cpf, token_verificacao) VALUES (?, ?, ?, ?, ?)',
@@ -79,7 +123,7 @@ app.post('/cadastro', async (req, res) => {
           <p>Prezado(a) ${nome},</p>
           <p>Para garantir a segurança da sua conta e validar seu endereço de e-mail, solicitamos que realize a verificação clicando no botão abaixo:</p>
           <div style="text-align: left; margin: 24px 0;">
-            <a href="http://localhost:3000/verificar-email?token=${token}"
+            <a href="${process.env.APP_URL || 'http://localhost:3000'}/verificar-email?token=${token}"
                style="display: inline-block; padding: 12px 28px; background-color: #6C4AB6; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-family: Arial, sans-serif; font-size: 16px;">
               Verificar meu e-mail
             </a>
@@ -121,7 +165,7 @@ app.post('/login', (req, res) => {
     if (!usuario.email_verificado) {
       return res.status(401).send({ message: 'Por favor, verifique seu e-mail antes de logar.' });
     }
-    const isAdmin = email === 'admundfachadosperdidos@gmail.com';
+    const isAdmin = email === (process.env.ADMIN_EMAIL || 'admundfachadosperdidos@gmail.com');
     res.status(200).send({
       message: 'Login bem-sucedido!',
       nome: usuario.nome,
@@ -187,7 +231,7 @@ app.post('/solicitar-recuperacao', (req, res) => {
             <p>Prezado(a) ${usuario.nome},</p>
             <p>Recebemos uma solicitação para redefinir sua senha. Se foi você, clique no botão abaixo para criar uma nova senha:</p>
             <div style="text-align: left; margin: 24px 0;">
-              <a href="http://localhost:3000/TelaDeNovaSenha.html?token=${token}"
+              <a href="${process.env.APP_URL || 'http://localhost:3000'}/TelaDeNovaSenha.html?token=${token}"
                  style="display: inline-block; padding: 12px 28px; background-color: #6C4AB6; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-family: Arial, sans-serif; font-size: 16px;">
                 Redefinir minha senha
               </a>
@@ -226,7 +270,8 @@ app.post('/redefinir-senha', async (req, res) => {
         return res.status(400).send({ message: 'Token inválido ou expirado. Por favor, solicite um novo link.' });
       }
       const usuario = results[0];
-      const senhaCriptografada = await bcrypt.hash(novaSenha, 10);
+      const saltRounds = parseInt(process.env.BCRYPT_ROUNDS) || 10;
+      const senhaCriptografada = await bcrypt.hash(novaSenha, saltRounds);
       db.query(
         'UPDATE usuarios SET senha = ?, token_reset_senha = NULL, token_reset_expira = NULL WHERE id = ?',
         [senhaCriptografada, usuario.id],
@@ -247,7 +292,7 @@ app.post('/registrar-objeto', upload.single('foto-objeto'), (req, res) => {
   const { nome, descricao, local, data } = req.body;
   let fotoUrl = null;
   if (req.file) {
-    fotoUrl = `http://localhost:3000/uploads/${req.file.filename}`;
+    fotoUrl = `${process.env.APP_URL || 'http://localhost:3000'}/uploads/${req.file.filename}`;
   }
   if (!nome || !descricao || !local || !data) {
     return res.status(400).send({ message: 'Todos os campos são obrigatórios.' });
@@ -374,7 +419,23 @@ app.delete('/objeto/:id', (req, res) => {
   });
 });
 
+// Tratamento de erro global
+app.use((err, req, res, next) => {
+  console.error('❌ Erro não tratado:', err);
+  res.status(500).json({
+    message: 'Erro interno do servidor',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  });
+});
+
+// Rota 404
+app.use((req, res) => {
+  res.status(404).json({ message: 'Rota não encontrada' });
+});
+
 // =================== INICIAR SERVIDOR ===================
-app.listen(3000, () => {
-  console.log('🚀 Servidor rodando em http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
+  console.log(`📁 Ambiente: ${process.env.NODE_ENV || 'development'}`);
 });

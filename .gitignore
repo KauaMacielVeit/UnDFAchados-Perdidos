@@ -1,0 +1,77 @@
+# ===========================
+# DEPENDÊNCIAS
+# ===========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ===========================
+# VARIÁVEIS DE AMBIENTE
+# ===========================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ===========================
+# UPLOADS E ARQUIVOS GERADOS
+# ===========================
+uploads/*
+!uploads/.gitkeep
+
+# ===========================
+# LOGS
+# ===========================
+logs/
+*.log
+
+# ===========================
+# IDE E EDITORES
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ===========================
+# SISTEMA OPERACIONAL
+# ===========================
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ===========================
+# TEMPORÁRIOS
+# ===========================
+*.tmp
+*.temp
+tmp/
+temp/
+
+# ===========================
+# BUILD E DIST
+# ===========================
+dist/
+build/
+.cache/
+
+# ===========================
+# TESTES
+# ===========================
+coverage/
+.nyc_output/
+
+# ===========================
+# BANCO DE DADOS
+# ===========================
+*.sql
+*.sqlite
+*.db
+!undf_achados.sql

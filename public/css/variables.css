@@ -1,0 +1,74 @@
+/* ===========================
+   VARIÁVEIS GLOBAIS
+   =========================== */
+
+:root {
+  /* Cores principais */
+  --roxo-principal: #64499e;
+  --roxo-escuro: #563e88;
+  --roxo-ativo: #4d3277;
+  --roxo-claro: #f0f0ff;
+  
+  /* Cores de texto */
+  --texto: #1e1e1e;
+  --texto-secundario: #5c5c5c;
+  --texto-claro: #444;
+  
+  /* Cores de fundo */
+  --bg-branco: #ffffff;
+  --bg-claro: #f5f7fa;
+  --bg-cinza: #f9f9f9;
+  
+  /* Cores de borda */
+  --borda-clara: #ddd;
+  --borda-media: #bec8d7;
+  --borda-escura: #282828;
+  --borda-sidebar: #e0e0e0;
+  
+  /* Cores de feedback */
+  --sucesso: #4caf50;
+  --sucesso-bg: #e8f5e9;
+  --erro: #d32f2f;
+  --erro-bg: #ffebee;
+  --alerta: #ff9800;
+  --alerta-bg: #fff3e0;
+  --info: #2196f3;
+  --info-bg: #e3f2fd;
+  
+  /* Sombras */
+  --sombra-leve: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --sombra-media: 0 4px 15px rgba(0, 0, 0, 0.1);
+  --sombra-forte: 0 8px 24px rgba(0, 0, 0, 0.15);
+  
+  /* Transições */
+  --transicao-rapida: 0.15s ease;
+  --transicao-normal: 0.2s ease;
+  --transicao-lenta: 0.3s ease;
+  
+  /* Espaçamento */
+  --espacamento-xs: 5px;
+  --espacamento-sm: 10px;
+  --espacamento-md: 15px;
+  --espacamento-lg: 20px;
+  --espacamento-xl: 40px;
+  
+  /* Bordas arredondadas */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  
+  /* Tamanhos de fonte */
+  --fonte-xs: 12px;
+  --fonte-sm: 14px;
+  --fonte-md: 16px;
+  --fonte-lg: 18px;
+  --fonte-xl: 20px;
+  --fonte-2xl: 24px;
+  --fonte-3xl: 32px;
+  
+  /* Layout */
+  --header-height: 90px;
+  --sidebar-width: 240px;
+  --max-width-content: 1200px;
+}
